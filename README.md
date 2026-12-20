@@ -1,0 +1,21 @@
+# ml-from-scratch
+
+Machine learning algorithms written with only NumPy, to learn how they really
+work. The tests check each one, most of them against scikit-learn. Small
+projects then use them on real data.
+
+## Run it
+
+```
+python -m venv .venv
+.venv\Scripts\activate          # Linux and Mac: source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+```
+
+What comes next is in [ROADMAP.md](ROADMAP.md).
+
+## What is here
+
+| Part | What it does |
+|------|--------------|
