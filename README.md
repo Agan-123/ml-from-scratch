@@ -27,3 +27,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column |
 | [decision_tree](mlscratch/decision_tree.py) | Classify by asking a chain of yes/no questions |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
+| [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
