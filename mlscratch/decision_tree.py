@@ -21,12 +21,20 @@ def gini(counts):
 
 
 class DecisionTreeClassifier:
-    def __init__(self, max_depth=None, min_samples_split=2):
+    """max_features=None tries every column at every split. A number makes
+    each split look at only that many columns, picked at random using seed.
+    That makes the tree worse by itself, but it is what a random forest needs.
+    """
+
+    def __init__(self, max_depth=None, min_samples_split=2, max_features=None, seed=0):
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
+        self.max_features = max_features
+        self.seed = seed
 
     def fit(self, X, y):
         X = np.asarray(X, dtype=float)
+        self._rng = np.random.default_rng(self.seed)
         self.classes_, codes = np.unique(y, return_inverse=True)
         self.root_ = self._grow(X, np.eye(len(self.classes_))[codes], depth=0)
         return self
@@ -52,12 +60,19 @@ class DecisionTreeClassifier:
     def _best_split(self, X, onehot):
         best, best_score = None, np.inf
         n_left = np.arange(1, len(X))
-        for feature in range(X.shape[1]):
+        features = range(X.shape[1])
+        if self.max_features is not None:
+            features = self._rng.permutation(X.shape[1])
+        looked_at = 0
+        for feature in features:
+            if looked_at == self.max_features:
+                break
             order = X[:, feature].argsort()
             values = X[order, feature]
             possible = values[1:] > values[:-1]  # can't split between equal values
             if not possible.any():
-                continue
+                continue  # a column that can't split doesn't count as looked at
+            looked_at += 1
             # Running totals give the class counts of every split in one go.
             left = onehot[order].cumsum(axis=0)
             right = left[-1] - left
