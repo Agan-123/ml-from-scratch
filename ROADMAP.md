@@ -4,7 +4,6 @@ What comes next, roughly in this order. An item is removed when it is finished
 and added to the table in the README.
 
 ## Algorithms
-- Ridge regression (L2 penalty)
 - Lasso regression (coordinate descent)
 - K-fold cross-validation
 - Softmax regression for more than two classes

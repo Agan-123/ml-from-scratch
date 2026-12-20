@@ -22,6 +22,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [metrics](mlscratch/metrics.py) | Accuracy, precision, recall, F1, R2 and more |
 | [preprocessing](mlscratch/preprocessing.py) | Split data into training and test parts, and scale columns |
 | [linear_regression](mlscratch/linear_regression.py) | Predict a number, solved exactly or by gradient descent |
+| [ridge](mlscratch/ridge.py) | Linear regression that keeps weights small, for columns that look alike |
 | [logistic_regression](mlscratch/logistic_regression.py) | Predict the probability of one of two classes |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column |
