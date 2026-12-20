@@ -19,3 +19,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 
 | Part | What it does |
 |------|--------------|
+| [metrics](mlscratch/metrics.py) | Accuracy, precision, recall, F1, R2 and more |
