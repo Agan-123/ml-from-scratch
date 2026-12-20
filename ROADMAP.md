@@ -4,7 +4,6 @@ What comes next, roughly in this order. An item is removed when it is finished
 and added to the table in the README.
 
 ## Algorithms
-- Softmax regression for more than two classes
 - Random forest
 - Regression tree
 - Gradient boosting
