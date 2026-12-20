@@ -24,3 +24,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [linear_regression](mlscratch/linear_regression.py) | Predict a number, solved exactly or by gradient descent |
 | [logistic_regression](mlscratch/logistic_regression.py) | Predict the probability of one of two classes |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
+| [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column |
