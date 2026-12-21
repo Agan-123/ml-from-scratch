@@ -4,7 +4,6 @@ What comes next, roughly in this order. An item is removed when it is finished
 and added to the table in the README.
 
 ## Algorithms
-- Regression tree
 - Gradient boosting
 - Linear support vector machine
 - DBSCAN clustering
