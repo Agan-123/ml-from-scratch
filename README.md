@@ -27,6 +27,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [lasso](mlscratch/lasso.py) | Linear regression that sets the weights of useless columns to exactly zero |
 | [logistic_regression](mlscratch/logistic_regression.py) | Predict the probability of one of two classes |
 | [softmax_regression](mlscratch/softmax_regression.py) | Predict the probability of each of many classes |
+| [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column |
 | [decision_tree](mlscratch/decision_tree.py) | Classify by asking a chain of yes/no questions |
