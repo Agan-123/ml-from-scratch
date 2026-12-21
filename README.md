@@ -32,6 +32,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [decision_tree](mlscratch/decision_tree.py) | Classify by asking a chain of yes/no questions |
 | [regression_tree](mlscratch/regression_tree.py) | Predict a number with yes/no questions; each leaf gives the mean of its rows |
 | [random_forest](mlscratch/random_forest.py) | Let many trees, each a little different, vote |
+| [gradient_boosting](mlscratch/gradient_boosting.py) | Add small trees one at a time, each one fitting the errors left so far |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
