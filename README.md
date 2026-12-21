@@ -39,3 +39,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |
+| [projects/diabetes](projects/diabetes.py) | Predict diabetes progression, then ask lasso and shuffled columns which measurements matter: both pick triglycerides and body mass index |

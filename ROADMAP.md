@@ -12,7 +12,6 @@ and added to the table in the README.
 - Single attention head
 
 ## Projects
-- Diabetes progression: which measurements matter most?
 - Wine types: compare every classifier on one dataset
 - Image compression with k-means colours
 - Spam filter with naive Bayes on word counts
