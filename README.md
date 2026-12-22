@@ -44,3 +44,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |
 | [projects/diabetes](projects/diabetes.py) | Predict diabetes progression, then ask lasso and shuffled columns which measurements matter: both pick triglycerides and body mass index |
 | [projects/wine](projects/wine.py) | Six classifiers on the same wines: the neural network wins at 97.2 %, and k nearest neighbours drops to 70.2 % without scaling |
+| [projects/digit_network](projects/digit_network.py) | Our neural network reads digits at about 97 %, four optimisers race, and it shows the digits it found hardest |

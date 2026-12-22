@@ -11,4 +11,3 @@ and added to the table in the README.
 ## Projects
 - Image compression with k-means colours
 - Spam filter with naive Bayes on word counts
-- Digit recogniser with our own neural network
