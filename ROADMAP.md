@@ -12,4 +12,3 @@ in the code and clearly labelled as made up.
 
 ## Projects
 - Image compression with k-means colours, on a picture drawn with NumPy
-- Learning curves: does more training data help each model?

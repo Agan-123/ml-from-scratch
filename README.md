@@ -49,3 +49,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/digit_network](projects/digit_network.py) | Our neural network reads digits at about 97 %, four optimisers race, and it shows the digits it found hardest |
 | [projects/spam](projects/spam.py) | A spam filter on 40 made-up messages: naive Bayes on word counts catches all the spam and wrongly flags 2 normal messages |
 | [projects/bias_variance](projects/bias_variance.py) | Polynomials of growing degree on a noisy sine wave: bias falls, variance rises, and the test error is lowest in between |
+| [projects/learning_curves](projects/learning_curves.py) | Four models learn digits from 25 to 1348 examples: most keep improving, while naive Bayes peaks at 400 |
