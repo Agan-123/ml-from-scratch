@@ -9,7 +9,6 @@ and added to the table in the README.
 - Single attention head
 
 ## Projects
-- Wine types: compare every classifier on one dataset
 - Image compression with k-means colours
 - Spam filter with naive Bayes on word counts
 - Digit recogniser with our own neural network
