@@ -47,3 +47,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/wine](projects/wine.py) | Six classifiers on the same wines: the neural network wins at 97.2 %, and k nearest neighbours drops to 70.2 % without scaling |
 | [projects/digit_network](projects/digit_network.py) | Our neural network reads digits at about 97 %, four optimisers race, and it shows the digits it found hardest |
 | [projects/spam](projects/spam.py) | A spam filter on 40 made-up messages: naive Bayes on word counts catches all the spam and wrongly flags 2 normal messages |
+| [projects/bias_variance](projects/bias_variance.py) | Polynomials of growing degree on a noisy sine wave: bias falls, variance rises, and the test error is lowest in between |
