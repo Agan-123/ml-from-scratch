@@ -10,7 +10,6 @@ in the code and clearly labelled as made up.
 - Tiny automatic differentiation engine
 - Single attention head
 - Agglomerative (bottom-up) clustering
-- Polynomial features
 
 ## Projects
 - Image compression with k-means colours, on a picture drawn with NumPy

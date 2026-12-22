@@ -1,4 +1,6 @@
-"""Getting data ready: splitting and scaling."""
+"""Getting data ready: splitting, scaling and new columns."""
+
+from itertools import combinations_with_replacement
 
 import numpy as np
 
@@ -32,6 +34,39 @@ class StandardScaler:
 
     def transform(self, X):
         return (np.asarray(X, dtype=float) - self.mean_) / self.scale_
+
+    def fit_transform(self, X):
+        return self.fit(X).transform(X)
+
+
+class PolynomialFeatures:
+    """Add powers and products of the columns, so a straight-line model can bend.
+
+    With columns a and b and degree 2, the new columns are
+    a, b, a*a, a*b, b*b. Linear regression on them fits a curved surface,
+    while the maths stays that of a straight line, just in more columns.
+    The number of columns grows fast with the degree, and high powers get
+    huge, so scale the result before training.
+    """
+
+    def __init__(self, degree=2):
+        if degree < 1:
+            raise ValueError("degree must be at least 1")
+        self.degree = degree
+
+    def fit(self, X):
+        n = np.asarray(X).shape[1]
+        # Each entry lists the columns multiplied together, such as (0, 0, 1).
+        self.terms_ = [
+            terms
+            for d in range(1, self.degree + 1)
+            for terms in combinations_with_replacement(range(n), d)
+        ]
+        return self
+
+    def transform(self, X):
+        X = np.asarray(X, dtype=float)
+        return np.column_stack([X[:, list(terms)].prod(axis=1) for terms in self.terms_])
 
     def fit_transform(self, X):
         return self.fit(X).transform(X)

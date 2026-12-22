@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
+from sklearn.preprocessing import PolynomialFeatures as SkPoly
 from sklearn.preprocessing import StandardScaler as SkScaler
 
-from mlscratch.preprocessing import StandardScaler, train_test_split
+from mlscratch.linear_regression import LinearRegression
+from mlscratch.preprocessing import PolynomialFeatures, StandardScaler, train_test_split
 
 
 def test_split_keeps_every_row_once_and_pairs_together():
@@ -29,3 +31,21 @@ def test_scaler_matches_sklearn_on_unseen_data():
 
 def test_constant_column_becomes_zero():
     np.testing.assert_array_equal(StandardScaler().fit_transform([[7.0], [7.0]]), [[0], [0]])
+
+
+@pytest.mark.parametrize("degree", [1, 2, 3])
+def test_polynomial_features_match_sklearn(degree):
+    X = np.random.default_rng(0).normal(size=(10, 3))
+    np.testing.assert_allclose(
+        PolynomialFeatures(degree).fit_transform(X),
+        SkPoly(degree, include_bias=False).fit_transform(X),
+    )
+
+
+def test_polynomial_features_let_a_straight_line_fit_a_curve():
+    x = np.linspace(-3, 3, 50)[:, None]
+    y = 2 * x[:, 0] ** 3 - x[:, 0] + 1
+    X = PolynomialFeatures(3).fit_transform(x)
+    model = LinearRegression().fit(X, y)
+    np.testing.assert_allclose(model.coef_, [-1, 0, 2], atol=1e-8)
+    assert model.intercept_ == pytest.approx(1)
