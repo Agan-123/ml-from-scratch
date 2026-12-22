@@ -20,19 +20,25 @@ much cheaper, and the noise it adds even helps to escape poor spots.
 
 import numpy as np
 
+from mlscratch.optimisers import make_optimiser
 from mlscratch.softmax_regression import softmax
 
 
 class MLPClassifier:
-    """hidden gives the size of each hidden layer. Scale the columns first."""
+    """hidden gives the size of each hidden layer. Scale the columns first.
+
+    optimiser is "sgd", "momentum", "rmsprop" or "adam"; see optimisers.py.
+    RMSProp and Adam usually want a smaller learning rate, such as 0.001.
+    """
 
     def __init__(self, hidden=(32,), learning_rate=0.1, epochs=100, batch_size=32, l2=0.0,
-                 seed=0):
+                 optimiser="sgd", seed=0):
         self.hidden = tuple(hidden)
         self.learning_rate = learning_rate
         self.epochs = epochs
         self.batch_size = batch_size
         self.l2 = l2
+        self.optimiser = optimiser
         self.seed = seed
 
     def _start(self, n_in, n_out, rng):
@@ -77,14 +83,14 @@ class MLPClassifier:
         onehot = np.eye(len(self.classes_))[codes]
         rng = np.random.default_rng(self.seed)
         self._start(X.shape[1], len(self.classes_), rng)
+        optimiser = make_optimiser(self.optimiser, self.learning_rate)
         self.losses_ = []
         for _ in range(self.epochs):
             order = rng.permutation(len(X))
             for start in range(0, len(X), self.batch_size):
                 batch = order[start : start + self.batch_size]
                 _, grads = self.loss_and_gradients(X[batch], onehot[batch])
-                for param, grad in zip(self.params_, grads):
-                    param -= self.learning_rate * grad
+                optimiser.step(self.params_, grads)
             self.losses_.append(self.loss_and_gradients(X, onehot)[0])
         return self
 
