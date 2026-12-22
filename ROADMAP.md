@@ -15,6 +15,5 @@ in the code and clearly labelled as made up.
 
 ## Projects
 - Image compression with k-means colours, on a picture drawn with NumPy
-- Spam filter with naive Bayes on word counts, using a small made-up set of messages
 - Bias and variance: fit polynomials of growing degree and watch test error fall, then rise
 - Learning curves: does more training data help each model?
