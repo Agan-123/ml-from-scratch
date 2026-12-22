@@ -81,3 +81,44 @@ def test_early_stopping_off_by_default():
     X, y = make_moons(50, random_state=0)
     model = MLPClassifier(epochs=7).fit(X, y)
     assert len(model.losses_) == 7 and model.val_losses_ == []
+
+
+def test_dropout_gradients_match_numerical_ones_for_the_same_dropped_units():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(8, 3))
+    onehot = np.eye(2)[[0, 1] * 4]
+    model = MLPClassifier(hidden=(6, 5), dropout=0.5)
+    model._start(3, 2, rng)
+    for bias in model.params_[1::2]:  # keep units off ReLU's corner, as above
+        bias[:] = rng.normal(0, 0.5, bias.shape)
+
+    def loss(seed=7):  # the same seed drops the same units every time
+        return model.loss_and_gradients(X, onehot, np.random.default_rng(seed))
+
+    _, grads = loss()
+    assert not np.allclose(grads[0], model.loss_and_gradients(X, onehot)[1][0])
+    for param, grad in zip(model.params_, grads):
+        numerical = np.zeros_like(param)
+        for i in np.ndindex(param.shape):
+            old = param[i]
+            param[i] = old + 1e-6
+            up = loss()[0]
+            param[i] = old - 1e-6
+            down = loss()[0]
+            param[i] = old
+            numerical[i] = (up - down) / 2e-6
+        np.testing.assert_allclose(grad, numerical, atol=1e-7)
+
+
+def test_dropout_keeps_the_average_signal_and_is_off_when_predicting():
+    X, y = make_moons(100, random_state=0)
+    model = MLPClassifier(hidden=(200,), dropout=0.4, epochs=5).fit(X, y)
+    inputs, _, scales = model._forward(X, np.random.default_rng(0))
+    assert np.mean(scales[0] == 0) == pytest.approx(0.4, abs=0.01)
+    assert np.mean(scales[0]) == pytest.approx(1, abs=0.02)
+    np.testing.assert_array_equal(model.predict_proba(X), model.predict_proba(X))
+
+
+def test_bad_dropout_is_refused():
+    with pytest.raises(ValueError):
+        MLPClassifier(dropout=1.0)

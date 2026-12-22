@@ -17,6 +17,12 @@ starting at the output and going back one layer at a time:
 Each step uses a small random batch of rows instead of all of them. That is
 much cheaper, and the noise it adds even helps to escape poor spots.
 
+Dropout switches off a random share of the hidden units at every training
+step. The network cannot lean on any single unit, so it learns several ways to
+reach each answer, which usually makes it better on new data. The units that
+stay on are scaled up by 1 / (1 - dropout), so that the average signal is the
+same as when nothing is dropped, and nothing is dropped when predicting.
+
 Early stopping sets some training rows aside as a validation set and checks
 the loss on them after every pass. When the network starts to learn the
 training rows by heart, that loss stops falling and starts to rise. Training
@@ -36,15 +42,19 @@ class MLPClassifier:
     optimiser is "sgd", "momentum", "rmsprop" or "adam"; see optimisers.py.
     RMSProp and Adam usually want a smaller learning rate, such as 0.001.
     validation_fraction above 0 turns on early stopping with that share of rows.
+    dropout is the share of hidden units switched off at each training step.
     """
 
-    def __init__(self, hidden=(32,), learning_rate=0.1, epochs=100, batch_size=32, l2=0.0,
+    def __init__(self, hidden=(32,), learning_rate=0.1, epochs=100, batch_size=32, l2=0.0, dropout=0.0,
                  optimiser="sgd", validation_fraction=0.0, patience=10, seed=0):
         self.hidden = tuple(hidden)
         self.learning_rate = learning_rate
         self.epochs = epochs
         self.batch_size = batch_size
+        if not 0 <= dropout < 1:
+            raise ValueError("dropout must be at least 0 and below 1")
         self.l2 = l2
+        self.dropout = dropout
         self.optimiser = optimiser
         self.validation_fraction = validation_fraction
         self.patience = patience
@@ -62,17 +72,26 @@ class MLPClassifier:
         for a, b in zip(sizes[:-1], sizes[1:]):
             self.params_ += [rng.normal(0, np.sqrt(2 / a), (a, b)), np.zeros(b)]
 
-    def _forward(self, X):
-        """Return the input of every layer, and the output probabilities."""
-        inputs = [X]
+    def _forward(self, X, rng=None):
+        """Return the input of every layer, the output probabilities, and the
+        dropout scaling of each hidden layer. Dropout happens only when a
+        random generator is given, which training does."""
+        inputs, scales = [X], []
         for i in range(0, len(self.params_) - 2, 2):
-            inputs.append(np.maximum(0, inputs[-1] @ self.params_[i] + self.params_[i + 1]))
+            hidden = np.maximum(0, inputs[-1] @ self.params_[i] + self.params_[i + 1])
+            scale = 1.0
+            if rng is not None and self.dropout > 0:
+                keep = 1 - self.dropout
+                scale = (rng.random(hidden.shape) < keep) / keep
+            inputs.append(hidden * scale)
+            scales.append(scale)
         scores = inputs[-1] @ self.params_[-2] + self.params_[-1]
-        return inputs, softmax(scores)
+        return inputs, softmax(scores), scales
 
-    def loss_and_gradients(self, X, onehot):
-        """Cross-entropy loss with the L2 penalty, and its gradient for every parameter."""
-        inputs, proba = self._forward(X)
+    def loss_and_gradients(self, X, onehot, rng=None):
+        """Cross-entropy loss with the L2 penalty, and its gradient for every
+        parameter. With rng, dropout is applied."""
+        inputs, proba, scales = self._forward(X, rng)
         weights = self.params_[::2]
         loss = -np.mean(np.log(proba[onehot == 1] + 1e-300))
         loss += self.l2 / 2 * sum((w**2).sum() for w in weights)
@@ -83,7 +102,8 @@ class MLPClassifier:
             grads[2 * layer] = inputs[layer].T @ error + self.l2 * weights[layer]
             grads[2 * layer + 1] = error.sum(axis=0)
             if layer:
-                error = (error @ weights[layer].T) * (inputs[layer] > 0)
+                # A dropped unit passed nothing on, so no error flows back through it.
+                error = (error @ weights[layer].T) * (inputs[layer] > 0) * scales[layer - 1]
         return float(loss), grads
 
     def fit(self, X, y):
@@ -105,7 +125,7 @@ class MLPClassifier:
             order = rng.permutation(len(X))
             for start in range(0, len(X), self.batch_size):
                 batch = order[start : start + self.batch_size]
-                _, grads = self.loss_and_gradients(X[batch], onehot[batch])
+                _, grads = self.loss_and_gradients(X[batch], onehot[batch], rng)
                 optimiser.step(self.params_, grads)
             self.losses_.append(self.loss_and_gradients(X, onehot)[0])
             if self.validation_fraction > 0:
