@@ -19,13 +19,12 @@ def test_softmax_gives_probabilities_even_for_huge_scores():
     np.testing.assert_allclose(result, [[0.5, 0.5], [1, 0], [0.75, 0.25]])
 
 
-@pytest.mark.filterwarnings("ignore:'C' was deprecated")
 def test_matches_sklearn_with_the_same_penalty(iris):
     X, y = iris
     l2 = 0.01
     ours = SoftmaxRegression(steps=5000, l2=l2).fit(X, y)
-    # scikit-learn sums the loss over rows, so its C is 1 / (l2 * rows).
-    theirs = SkLogistic(C=1 / (l2 * len(X)), tol=1e-10, max_iter=1000).fit(X, y)
+    # scikit-learn sums the loss over rows, so its alpha is l2 * rows.
+    theirs = SkLogistic(alpha=l2 * len(X), tol=1e-10, max_iter=1000).fit(X, y)
     np.testing.assert_allclose(ours.coef_.T, theirs.coef_, atol=1e-3)
     np.testing.assert_allclose(ours.predict_proba(X), theirs.predict_proba(X), atol=1e-3)
 

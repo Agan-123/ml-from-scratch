@@ -15,8 +15,8 @@ def test_matches_sklearn_with_the_same_penalty():
     y = (X @ [2, -1] + rng.normal(size=200) > 0).astype(int)
     l2 = 0.01
     ours = LogisticRegression(steps=5000, l2=l2).fit(X, y)
-    # scikit-learn sums the loss over rows, so its C is 1 / (l2 * rows).
-    theirs = SkLogistic(C=1 / (l2 * len(X)), tol=1e-10).fit(X, y)
+    # scikit-learn sums the loss over rows, so its alpha is l2 * rows.
+    theirs = SkLogistic(alpha=l2 * len(X), tol=1e-10).fit(X, y)
     np.testing.assert_allclose(ours.coef_, theirs.coef_[0], atol=1e-4)
     np.testing.assert_allclose(ours.predict_proba(X), theirs.predict_proba(X)[:, 1], atol=1e-4)
 
