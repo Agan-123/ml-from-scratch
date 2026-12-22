@@ -1,0 +1,63 @@
+import numpy as np
+import pytest
+from sklearn.datasets import load_digits, make_moons
+
+from mlscratch.metrics import accuracy
+from mlscratch.neural_network import MLPClassifier
+from mlscratch.preprocessing import StandardScaler, train_test_split
+
+
+@pytest.mark.parametrize("hidden", [(), (5,), (4, 3)])
+def test_backpropagation_matches_numerical_gradients(hidden):
+    """Nudge every parameter a little and compare the change in loss."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(6, 3))
+    onehot = np.eye(3)[[0, 1, 2, 0, 1, 2]]
+    model = MLPClassifier(hidden=hidden, l2=0.1)
+    model._start(3, 3, rng)
+    # Biases start at 0, so a unit could sit exactly on ReLU's corner, where
+    # nudging up and down measure different slopes. Random biases avoid that.
+    for bias in model.params_[1::2]:
+        bias[:] = rng.normal(0, 0.5, bias.shape)
+    _, grads = model.loss_and_gradients(X, onehot)
+    for param, grad in zip(model.params_, grads):
+        numerical = np.zeros_like(param)
+        for i in np.ndindex(param.shape):
+            old = param[i]
+            param[i] = old + 1e-6
+            up = model.loss_and_gradients(X, onehot)[0]
+            param[i] = old - 1e-6
+            down = model.loss_and_gradients(X, onehot)[0]
+            param[i] = old
+            numerical[i] = (up - down) / 2e-6
+        np.testing.assert_allclose(grad, numerical, atol=1e-7)
+
+
+def test_learns_xor_which_needs_a_hidden_layer():
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]] * 10, dtype=float)
+    y = np.array([0, 1, 1, 0] * 10)
+    model = MLPClassifier(hidden=(8,), learning_rate=0.2, epochs=300, batch_size=8).fit(X, y)
+    assert accuracy(y, model.predict(X)) == 1
+    assert accuracy(y, MLPClassifier(hidden=()).fit(X, y).predict(X)) <= 0.75
+
+
+def test_separates_two_moons():
+    X, y = make_moons(400, noise=0.1, random_state=0)
+    X_train, X_test, y_train, y_test = train_test_split(X, y)
+    model = MLPClassifier(hidden=(16, 16), epochs=200).fit(X_train, y_train)
+    assert accuracy(y_test, model.predict(X_test)) > 0.97
+
+
+def test_reads_digits_and_loss_falls():
+    X, y = load_digits(return_X_y=True)
+    X_train, X_test, y_train, y_test = train_test_split(X, y)
+    scaler = StandardScaler().fit(X_train)
+    model = MLPClassifier(hidden=(64,), epochs=30).fit(scaler.transform(X_train), y_train)
+    assert model.losses_[-1] < model.losses_[0] / 5
+    assert accuracy(y_test, model.predict(scaler.transform(X_test))) > 0.95
+
+
+def test_same_seed_gives_the_same_network():
+    X, y = make_moons(50, random_state=0)
+    a = MLPClassifier(epochs=5).fit(X, y).predict_proba(X)
+    np.testing.assert_array_equal(a, MLPClassifier(epochs=5).fit(X, y).predict_proba(X))

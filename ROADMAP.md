@@ -4,7 +4,6 @@ What comes next, roughly in this order. An item is removed when it is finished
 and added to the table in the README.
 
 ## Algorithms
-- Neural network with backpropagation
 - Optimisers: momentum, RMSProp, Adam
 - Convolution layer
 - Tiny automatic differentiation engine
