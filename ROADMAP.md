@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- ROC curve and the area under it (AUC)
 - Multinomial naive Bayes for word counts
 - Early stopping and dropout for the neural network
 - Convolution layer
