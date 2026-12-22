@@ -16,6 +16,12 @@ starting at the output and going back one layer at a time:
 
 Each step uses a small random batch of rows instead of all of them. That is
 much cheaper, and the noise it adds even helps to escape poor spots.
+
+Early stopping sets some training rows aside as a validation set and checks
+the loss on them after every pass. When the network starts to learn the
+training rows by heart, that loss stops falling and starts to rise. Training
+stops after `patience` passes without a new best, and the best weights are
+put back.
 """
 
 import numpy as np
@@ -29,16 +35,19 @@ class MLPClassifier:
 
     optimiser is "sgd", "momentum", "rmsprop" or "adam"; see optimisers.py.
     RMSProp and Adam usually want a smaller learning rate, such as 0.001.
+    validation_fraction above 0 turns on early stopping with that share of rows.
     """
 
     def __init__(self, hidden=(32,), learning_rate=0.1, epochs=100, batch_size=32, l2=0.0,
-                 optimiser="sgd", seed=0):
+                 optimiser="sgd", validation_fraction=0.0, patience=10, seed=0):
         self.hidden = tuple(hidden)
         self.learning_rate = learning_rate
         self.epochs = epochs
         self.batch_size = batch_size
         self.l2 = l2
         self.optimiser = optimiser
+        self.validation_fraction = validation_fraction
+        self.patience = patience
         self.seed = seed
 
     def _start(self, n_in, n_out, rng):
@@ -82,16 +91,34 @@ class MLPClassifier:
         self.classes_, codes = np.unique(y, return_inverse=True)
         onehot = np.eye(len(self.classes_))[codes]
         rng = np.random.default_rng(self.seed)
+        if self.validation_fraction > 0:
+            rows = rng.permutation(len(X))
+            n_val = max(1, round(len(X) * self.validation_fraction))
+            val, rows = rows[:n_val], rows[n_val:]
+            X_val, onehot_val = X[val], onehot[val]
+            X, onehot = X[rows], onehot[rows]
         self._start(X.shape[1], len(self.classes_), rng)
         optimiser = make_optimiser(self.optimiser, self.learning_rate)
-        self.losses_ = []
-        for _ in range(self.epochs):
+        self.losses_, self.val_losses_ = [], []
+        best, waited = np.inf, 0
+        for epoch in range(self.epochs):
             order = rng.permutation(len(X))
             for start in range(0, len(X), self.batch_size):
                 batch = order[start : start + self.batch_size]
                 _, grads = self.loss_and_gradients(X[batch], onehot[batch])
                 optimiser.step(self.params_, grads)
             self.losses_.append(self.loss_and_gradients(X, onehot)[0])
+            if self.validation_fraction > 0:
+                self.val_losses_.append(self.loss_and_gradients(X_val, onehot_val)[0])
+                if self.val_losses_[-1] < best:
+                    best, waited, self.best_epoch_ = self.val_losses_[-1], 0, epoch
+                    best_params = [p.copy() for p in self.params_]
+                else:
+                    waited += 1
+                    if waited >= self.patience:
+                        break
+        if self.validation_fraction > 0:
+            self.params_ = best_params
         return self
 
     def predict_proba(self, X):

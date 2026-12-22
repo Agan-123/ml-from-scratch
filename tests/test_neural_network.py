@@ -61,3 +61,23 @@ def test_same_seed_gives_the_same_network():
     X, y = make_moons(50, random_state=0)
     a = MLPClassifier(epochs=5).fit(X, y).predict_proba(X)
     np.testing.assert_array_equal(a, MLPClassifier(epochs=5).fit(X, y).predict_proba(X))
+
+
+def test_early_stopping_stops_and_keeps_the_best_weights():
+    X, y = make_moons(200, noise=0.3, random_state=0)
+    model = MLPClassifier(hidden=(64, 64), learning_rate=0.05, epochs=500,
+                          validation_fraction=0.25, patience=15).fit(X, y)
+    stopped = len(model.val_losses_)
+    assert stopped < 500
+    assert stopped == model.best_epoch_ + 1 + 15  # waited 15 passes after the best
+    # The weights are those of the best pass, not the last one.
+    rows = np.random.default_rng(0).permutation(200)[:50]
+    onehot = np.eye(2)[y[rows]]
+    loss = model.loss_and_gradients(X[rows], onehot)[0]
+    assert loss == pytest.approx(min(model.val_losses_))
+
+
+def test_early_stopping_off_by_default():
+    X, y = make_moons(50, random_state=0)
+    model = MLPClassifier(epochs=7).fit(X, y)
+    assert len(model.losses_) == 7 and model.val_losses_ == []
