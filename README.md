@@ -36,6 +36,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [gradient_boosting](mlscratch/gradient_boosting.py) | Add small trees one at a time, each one fitting the errors left so far |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
+| [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |
