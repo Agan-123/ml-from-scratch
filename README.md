@@ -38,6 +38,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [gradient_boosting](mlscratch/gradient_boosting.py) | Add small trees one at a time, each one fitting the errors left so far |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
+| [agglomerative](mlscratch/agglomerative.py) | Start with every point alone and keep joining the closest groups, with four ways to measure "closest" |
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words) |

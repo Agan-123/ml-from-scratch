@@ -9,7 +9,6 @@ in the code and clearly labelled as made up.
 - Convolution layer
 - Tiny automatic differentiation engine
 - Single attention head
-- Agglomerative (bottom-up) clustering
 
 ## Projects
 - Image compression with k-means colours, on a picture drawn with NumPy
