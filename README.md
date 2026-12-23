@@ -44,7 +44,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [agglomerative](mlscratch/agglomerative.py) | Start with every point alone and keep joining the closest groups, with four ways to measure "closest" |
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
-| [text](mlscratch/text.py) | Turn text into word counts (a bag of words) |
+| [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |
 | [projects/diabetes](projects/diabetes.py) | Predict diabetes progression, then ask lasso and shuffled columns which measurements matter: both pick triglycerides and body mass index |
