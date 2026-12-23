@@ -30,6 +30,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [neural_network](mlscratch/neural_network.py) | A neural network with ReLU layers, trained by backpropagation on small random batches, with early stopping and dropout |
 | [convolution](mlscratch/convolution.py) | A convolution layer: small filters slide over an image and light up wherever they match, with its backward pass |
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
+| [autodiff](mlscratch/autodiff.py) | A tiny automatic differentiation engine: write the loss, and it finds every gradient by walking the calculation backwards |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column, or with word counts |

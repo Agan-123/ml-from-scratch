@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Tiny automatic differentiation engine
 - Single attention head
 - Max pooling and a small convolutional network built from the convolution layer
 - TF-IDF weights for the bag of words
