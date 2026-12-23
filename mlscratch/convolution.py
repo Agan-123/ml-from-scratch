@@ -28,10 +28,24 @@ Backward pass. Every output pixel is (patch * filter).sum() + bias, so:
 Strictly speaking this is cross-correlation: true convolution would flip the
 filter first. Machine learning libraries all skip the flip, because the
 network learns the filter either way.
+
+Max pooling then shrinks each feature map: it cuts the map into 2 x 2 squares
+and keeps only the largest number of each. A pattern found one pixel to the
+left usually still lands in the same square, so small shifts stop mattering,
+and the next layer has 4 times fewer numbers to look at. In the backward
+pass, only the pixel that was the largest gets the gradient; the other three
+did not change the output.
+
+ConvNetClassifier puts it all together into a small convolutional network:
+
+    image -> convolution -> ReLU -> max pooling -> one dense layer -> softmax
 """
 
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
+
+from mlscratch.optimisers import make_optimiser
+from mlscratch.softmax_regression import softmax
 
 
 class Conv2D:
@@ -86,3 +100,107 @@ class Conv2D:
                 grad_in[:, :, i : i + out_h, j : j + out_w] += np.einsum(
                     "nfyx,fc->ncyx", grad_out, self.weights[:, :, i, j])
         return grad_in[:, :, p : p + h, p : p + w]
+
+
+class MaxPool2D:
+    """Keep the largest number of every size x size square.
+
+    Rows and columns that do not fill a whole square at the edge are dropped.
+    """
+
+    def __init__(self, size=2):
+        self.size = size
+
+    def _squares(self, X):
+        """Shape (rows, channels, height, width, size * size): one square per output pixel."""
+        n, c, h, w = X.shape
+        s = self.size
+        X = X[:, :, : h // s * s, : w // s * s]
+        X = X.reshape(n, c, h // s, s, w // s, s).transpose(0, 1, 2, 4, 3, 5)
+        return X.reshape(n, c, h // s, w // s, s * s)
+
+    def forward(self, X):
+        self._shape = X.shape
+        squares = self._squares(X)
+        self._largest = squares.argmax(axis=-1)[..., None]
+        return np.take_along_axis(squares, self._largest, axis=-1)[..., 0]
+
+    def backward(self, grad_out):
+        n, c, h, w = self._shape
+        s = self.size
+        squares = np.zeros((*grad_out.shape, s * s))
+        np.put_along_axis(squares, self._largest, grad_out[..., None], axis=-1)
+        # Undo the reshaping in _squares, and give dropped edges a gradient of 0.
+        grad = squares.reshape(n, c, h // s, w // s, s, s).transpose(0, 1, 2, 4, 3, 5)
+        grad_in = np.zeros(self._shape)
+        grad_in[:, :, : h // s * s, : w // s * s] = grad.reshape(n, c, h // s * s, w // s * s)
+        return grad_in
+
+
+class ConvNetClassifier:
+    """A small convolutional network for images of shape (rows, height, width).
+
+    filters is the number of 3 x 3 filters. Padding 1 keeps the feature maps
+    as big as the image before pooling halves them. Training works as in
+    MLPClassifier: small random batches and one of the optimisers.
+    """
+
+    def __init__(self, filters=8, learning_rate=0.01, epochs=20, batch_size=32,
+                 optimiser="adam", seed=0):
+        self.filters = filters
+        self.learning_rate = learning_rate
+        self.epochs = epochs
+        self.batch_size = batch_size
+        self.optimiser = optimiser
+        self.seed = seed
+
+    def _start(self, height, width, n_classes, rng):
+        self.conv_ = Conv2D(1, self.filters, size=3, padding=1, seed=self.seed)
+        self.pool_ = MaxPool2D(2)
+        n_in = self.filters * (height // 2) * (width // 2)
+        self.dense_ = [rng.normal(0, np.sqrt(2 / n_in), (n_in, n_classes)), np.zeros(n_classes)]
+        self.params_ = self.conv_.params + self.dense_
+
+    def _forward(self, X):
+        """Return the probabilities, and what the backward pass needs."""
+        maps = self.conv_.forward(X[:, None])  # add the single grey channel
+        relu = np.maximum(0, maps)
+        flat = self.pool_.forward(relu).reshape(len(X), -1)
+        return softmax(flat @ self.dense_[0] + self.dense_[1]), (maps, flat)
+
+    def loss_and_gradients(self, X, onehot):
+        proba, (maps, flat) = self._forward(X)
+        loss = -np.mean(np.log(proba[onehot == 1] + 1e-300))
+        # The same steps backwards: dense layer, pooling, ReLU, convolution.
+        error = (proba - onehot) / len(X)
+        dense_grads = [flat.T @ error, error.sum(axis=0)]
+        pooled_shape = (len(X), self.filters, maps.shape[2] // 2, maps.shape[3] // 2)
+        grad = (error @ self.dense_[0].T).reshape(pooled_shape)
+        grad = self.pool_.backward(grad) * (maps > 0)
+        self.conv_.backward(grad)
+        return float(loss), self.conv_.grads_ + dense_grads
+
+    def fit(self, X, y):
+        X = np.asarray(X, dtype=float)
+        if X.ndim != 3:
+            raise ValueError("X must have shape (rows, height, width)")
+        self.classes_, codes = np.unique(y, return_inverse=True)
+        onehot = np.eye(len(self.classes_))[codes]
+        rng = np.random.default_rng(self.seed)
+        self._start(X.shape[1], X.shape[2], len(self.classes_), rng)
+        optimiser = make_optimiser(self.optimiser, self.learning_rate)
+        self.losses_ = []
+        for _ in range(self.epochs):
+            order = rng.permutation(len(X))
+            for start in range(0, len(X), self.batch_size):
+                batch = order[start : start + self.batch_size]
+                _, grads = self.loss_and_gradients(X[batch], onehot[batch])
+                optimiser.step(self.params_, grads)
+            self.losses_.append(self.loss_and_gradients(X, onehot)[0])
+        return self
+
+    def predict_proba(self, X):
+        return self._forward(np.asarray(X, dtype=float))[0]
+
+    def predict(self, X):
+        return self.classes_[self.predict_proba(X).argmax(axis=1)]
