@@ -35,6 +35,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column, or with word counts |
+| [lda](mlscratch/lda.py) | Linear discriminant analysis: classes as bell curves of one shared shape, and the directions that keep the classes furthest apart |
 | [decision_tree](mlscratch/decision_tree.py) | Classify by asking a chain of yes/no questions |
 | [regression_tree](mlscratch/regression_tree.py) | Predict a number with yes/no questions; each leaf gives the mean of its rows |
 | [random_forest](mlscratch/random_forest.py) | Let many trees, each a little different, vote |

@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Linear discriminant analysis
 - Silhouette score, to judge clusters without labels
 - Isolation forest, to find odd points
 - Hidden Markov model with the Viterbi algorithm
@@ -18,3 +17,4 @@ in the code and clearly labelled as made up.
 - Choosing the number of groups: the elbow and the silhouette score on made-up blobs
 - Finding odd readings among made-up sensor data
 - Search made-up notes for the ones most similar to a question, with TF-IDF and cosine similarity
+- A causal attention head learns to continue made-up repeating patterns of letters
