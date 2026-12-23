@@ -39,6 +39,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [regression_tree](mlscratch/regression_tree.py) | Predict a number with yes/no questions; each leaf gives the mean of its rows |
 | [random_forest](mlscratch/random_forest.py) | Let many trees, each a little different, vote |
 | [gradient_boosting](mlscratch/gradient_boosting.py) | Add small trees one at a time, each one fitting the errors left so far |
+| [adaboost](mlscratch/adaboost.py) | Combine many one-question trees, each one trained to fix the rows the ones before got wrong |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
 | [agglomerative](mlscratch/agglomerative.py) | Start with every point alone and keep joining the closest groups, with four ways to measure "closest" |
