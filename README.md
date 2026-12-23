@@ -28,6 +28,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [logistic_regression](mlscratch/logistic_regression.py) | Predict the probability of one of two classes |
 | [softmax_regression](mlscratch/softmax_regression.py) | Predict the probability of each of many classes |
 | [neural_network](mlscratch/neural_network.py) | A neural network with ReLU layers, trained by backpropagation on small random batches, with early stopping and dropout |
+| [convolution](mlscratch/convolution.py) | A convolution layer: small filters slide over an image and light up wherever they match, with its backward pass |
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
