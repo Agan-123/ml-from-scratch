@@ -13,8 +13,8 @@ in the code and clearly labelled as made up.
 - Isolation forest, to find odd points
 - Hidden Markov model with the Viterbi algorithm
 - Batch normalisation for the neural network
+- Grid search: try every combination of settings with cross-validation and keep the best
 
 ## Projects
-- Digits read by a small convolutional network, compared with the plain network
 - Choosing the number of groups: the elbow and the silhouette score on made-up blobs
 - Finding odd readings among made-up sensor data

@@ -53,4 +53,5 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/spam](projects/spam.py) | A spam filter on 40 made-up messages: naive Bayes on word counts catches all the spam and wrongly flags 2 normal messages |
 | [projects/bias_variance](projects/bias_variance.py) | Polynomials of growing degree on a noisy sine wave: bias falls, variance rises, and the test error is lowest in between |
 | [projects/learning_curves](projects/learning_curves.py) | Four models learn digits from 25 to 1348 examples: most keep improving, while naive Bayes peaks at 400 |
+| [projects/digit_convnet](projects/digit_convnet.py) | A convolutional network against the plain one on moved digits: both fail until they train on moved copies, then it reads 98.9 % with 3.5 times fewer weights |
 | [projects/image_colours](projects/image_colours.py) | Compress a made-up sunset with k-means colours: 8 learned colours take 12.8 % of the space with an error of 8.4, where 8 fixed colours give 77.9 |
