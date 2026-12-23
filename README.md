@@ -29,6 +29,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [softmax_regression](mlscratch/softmax_regression.py) | Predict the probability of each of many classes |
 | [neural_network](mlscratch/neural_network.py) | A neural network with ReLU layers, trained by backpropagation on small random batches, with early stopping and dropout |
 | [convolution](mlscratch/convolution.py) | A convolution layer: small filters slide over an image and light up wherever they match, with its backward pass |
+| [attention](mlscratch/attention.py) | A single attention head, the building block of transformers: every position learns which others to look at |
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
 | [autodiff](mlscratch/autodiff.py) | A tiny automatic differentiation engine: write the loss, and it finds every gradient by walking the calculation backwards |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
