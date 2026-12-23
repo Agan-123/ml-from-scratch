@@ -88,3 +88,53 @@ def roc_auc(y_true, scores, positive=1):
     """
     fpr, tpr, _ = roc_curve(y_true, scores, positive)
     return float(np.trapezoid(tpr, fpr))
+
+
+def silhouette_samples(X, labels):
+    """How well each point sits in its group, from -1 to 1. No true labels needed.
+
+    For each point:
+
+        a  = mean distance to the other points of its own group
+        b  = mean distance to the points of the nearest other group
+        silhouette = (b - a) / max(a, b)
+
+    Near 1: the point is much closer to its own group than to any other.
+    Near 0: it sits on the border between two groups.
+    Below 0: it is closer to another group than to its own, so it is
+    probably in the wrong one. A point that is alone in its group gets 0,
+    because it has no a.
+    """
+    X, labels = np.asarray(X, dtype=float), np.asarray(labels)
+    if len(X) != len(labels):
+        raise ValueError("X and labels must have the same number of rows")
+    groups, codes = np.unique(labels, return_inverse=True)
+    if not 2 <= len(groups) < len(X):
+        raise ValueError("the silhouette needs at least 2 groups, and fewer groups than points")
+    # All distances at once: |x - z|^2 = |x|^2 + |z|^2 - 2 x.z
+    square = (X**2).sum(axis=1)
+    distance = np.sqrt(np.maximum(square[:, None] + square - 2 * X @ X.T, 0))
+    np.fill_diagonal(distance, 0)
+    onehot = np.eye(len(groups))[codes]
+    sizes = onehot.sum(axis=0)
+    totals = distance @ onehot  # each point's summed distance to every group
+    rows = np.arange(len(X))
+    own_size = sizes[codes]
+    a = totals[rows, codes] / np.maximum(own_size - 1, 1)  # leave the point itself out
+    others = totals / sizes
+    others[rows, codes] = np.inf
+    b = others.min(axis=1)
+    larger = np.maximum(a, b)
+    # Points alone in their group, and the rare case a = b = 0, get 0.
+    usable = (own_size > 1) & (larger > 0)
+    return np.where(usable, (b - a) / np.where(usable, larger, 1), 0.0)
+
+
+def silhouette_score(X, labels):
+    """The mean silhouette of all points: one number for the whole grouping.
+
+    It helps to choose the number of groups. Too few groups force different
+    groups together, so a gets large; too many split real groups, so b gets
+    small. Both lower the score.
+    """
+    return float(silhouette_samples(X, labels).mean())

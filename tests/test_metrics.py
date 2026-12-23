@@ -1,8 +1,10 @@
 import numpy as np
 import pytest
 from sklearn import metrics as sk
+from sklearn.datasets import make_blobs
 
 from mlscratch import metrics
+from mlscratch.kmeans import KMeans
 
 
 def test_regression_scores_match_sklearn():
@@ -64,3 +66,35 @@ def test_auc_extremes():
 def test_roc_needs_both_classes():
     with pytest.raises(ValueError):
         metrics.roc_curve([1, 1], [0.2, 0.7])
+
+
+def test_silhouette_matches_sklearn():
+    X, _ = make_blobs(150, centers=3, cluster_std=2.0, random_state=0)
+    labels = np.random.default_rng(0).integers(4, size=150)  # a poor grouping, on purpose
+    labels[:3] = [7, 8, 8]  # and a group of one point
+    for groups in (labels, KMeans(k=3).fit(X).labels_):
+        np.testing.assert_allclose(metrics.silhouette_samples(X, groups), sk.silhouette_samples(X, groups), atol=1e-9)
+        assert metrics.silhouette_score(X, groups) == pytest.approx(sk.silhouette_score(X, groups))
+
+
+def test_silhouette_is_highest_for_the_true_number_of_groups():
+    X, _ = make_blobs(200, centers=4, cluster_std=1.0, random_state=3)
+    scores = {k: metrics.silhouette_score(X, KMeans(k=k).fit(X).labels_) for k in range(2, 8)}
+    assert max(scores, key=scores.get) == 4
+
+
+def test_silhouette_signs():
+    X = [[0.0], [1.0], [10.0], [11.0]]
+    # Point 0: a = 1, b = (10 + 11) / 2 = 10.5, so (10.5 - 1) / 10.5 = 19 / 21.
+    # Point 1: a = 1, b = (9 + 10) / 2 = 9.5, so (9.5 - 1) / 9.5 = 17 / 19.
+    np.testing.assert_allclose(metrics.silhouette_samples(X, [0, 0, 1, 1]), [19 / 21, 17 / 19, 17 / 19, 19 / 21])
+    # A point placed with the far group is closer to the other one: below 0.
+    assert metrics.silhouette_samples(X, [0, 1, 1, 1])[1] < 0
+    assert metrics.silhouette_samples(X, [0, 1, 1, 1])[0] == 0  # alone in its group
+
+
+def test_silhouette_needs_two_groups_and_fewer_than_the_points():
+    with pytest.raises(ValueError):
+        metrics.silhouette_score([[0.0], [1.0], [2.0]], [0, 0, 0])
+    with pytest.raises(ValueError):
+        metrics.silhouette_score([[0.0], [1.0], [2.0]], [0, 1, 2])
