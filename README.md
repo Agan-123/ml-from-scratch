@@ -62,3 +62,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/digit_convnet](projects/digit_convnet.py) | A convolutional network against the plain one on moved digits: both fail until they train on moved copies, then it reads 98.9 % with 3.5 times fewer weights |
 | [projects/image_colours](projects/image_colours.py) | Compress a made-up sunset with k-means colours: 8 learned colours take 12.8 % of the space with an error of 8.4, where 8 fixed colours give 77.9 |
 | [projects/number_of_groups](projects/number_of_groups.py) | Choose k for k-means with the elbow and the silhouette: both find 5 clear groups, and both see too few when groups overlap |
+| [projects/sensors](projects/sensors.py) | Find 20 odd readings among 2000 made-up normal ones: checking one column at a time never finds values that clash, an isolation forest finds most, and distances to neighbours find all |
