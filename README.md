@@ -64,3 +64,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/number_of_groups](projects/number_of_groups.py) | Choose k for k-means with the elbow and the silhouette: both find 5 clear groups, and both see too few when groups overlap |
 | [projects/sensors](projects/sensors.py) | Find 20 odd readings among 2000 made-up normal ones: checking one column at a time never finds values that clash, an isolation forest finds most, and distances to neighbours find all |
 | [projects/note_search](projects/note_search.py) | Search 20 made-up notes with cosine similarity: TF-IDF puts the right note first for 12 of 14 questions, plain counts for 9, and both fail when the question uses other words |
+| [projects/letter_patterns](projects/letter_patterns.py) | One attention head learns to continue repeating letters by looking up what came next last time: 100 % right on patterns it never saw |

@@ -14,4 +14,8 @@ in the code and clearly labelled as made up.
 - Matrix factorisation, to fill in missing ratings
 
 ## Projects
-- A causal attention head learns to continue made-up repeating patterns of letters
+- Five ways to find groups, compared on shapes that suit some and break others
+- Batch normalisation, dropout and early stopping: which one helps the digit network, and when
+- Pixels of digits as a map: PCA, LDA and t-SNE side by side
+- Rare tumours: when accuracy and AUC look good and average precision does not
+- Recommend made-up films from a table of ratings with many gaps
