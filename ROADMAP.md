@@ -9,7 +9,6 @@ in the code and clearly labelled as made up.
 - Isolation forest, to find odd points
 - Hidden Markov model with the Viterbi algorithm
 - Batch normalisation for the neural network
-- Grid search: try every combination of settings with cross-validation and keep the best
 - Kernel SVM with the RBF kernel, for classes that no straight line can separate
 - Mean shift clustering: every point climbs to the most crowded place near it
 

@@ -1,11 +1,14 @@
 import numpy as np
 import pytest
+from sklearn.datasets import load_diabetes
 from sklearn.linear_model import LinearRegression as SkLinear
-from sklearn.model_selection import cross_val_score
+from sklearn.linear_model import Ridge as SkRidge
+from sklearn.model_selection import GridSearchCV, cross_val_score
 
-from mlscratch.cross_validation import cross_val_scores, k_fold
+from mlscratch.cross_validation import cross_val_scores, grid_search, k_fold
+from mlscratch.knn import KNNClassifier
 from mlscratch.linear_regression import LinearRegression
-from mlscratch.metrics import r2_score
+from mlscratch.metrics import accuracy, r2_score
 
 
 @pytest.fixture
@@ -50,3 +53,26 @@ def test_scaling_learns_from_the_training_rows_only(data):
 def test_impossible_number_of_folds_is_refused(k):
     with pytest.raises(ValueError):
         list(k_fold(5, k=k))
+
+
+def test_grid_search_matches_sklearn_with_the_same_folds():
+    X, y = load_diabetes(return_X_y=True)
+    grid = {"alpha": [0.001, 0.01, 0.1, 1.0, 10.0], "fit_intercept": [True, False]}
+    best, best_score, results = grid_search(SkRidge, grid, X, y, r2_score)
+    theirs = GridSearchCV(SkRidge(), grid, cv=list(k_fold(len(X)))).fit(X, y)
+    assert best == theirs.best_params_
+    assert best_score == pytest.approx(theirs.best_score_)
+    assert len(results) == 10
+    assert [r[1] for r in results] == sorted((r[1] for r in results), reverse=True)
+
+
+def test_grid_search_finds_the_right_neighbourhood_size():
+    # Labels flip at random 30 % of the time, so no model can beat 70 %.
+    # 1 neighbour copies the noise; 15 neighbours, voting, see through it.
+    rng = np.random.default_rng(0)
+    X = rng.uniform(-1, 1, (300, 2))
+    y = (X[:, 0] > 0).astype(int) ^ (rng.random(300) < 0.3)
+    best, _, results = grid_search(KNNClassifier, {"k": [1, 15]}, X, y, accuracy)
+    assert best == {"k": 15}
+    assert results[0][1] > 0.65
+    assert results[1][1] < 0.65

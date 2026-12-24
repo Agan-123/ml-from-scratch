@@ -21,7 +21,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 |------|--------------|
 | [metrics](mlscratch/metrics.py) | Accuracy, precision, recall, F1, R2, ROC curves, AUC, and the silhouette score for groups found without labels |
 | [preprocessing](mlscratch/preprocessing.py) | Split data into training and test parts, scale columns, and add polynomial columns |
-| [cross_validation](mlscratch/cross_validation.py) | Score a model k times, each time testing on a different part of the data |
+| [cross_validation](mlscratch/cross_validation.py) | Score a model k times, each time testing on a different part of the data, and grid-search its settings |
 | [linear_regression](mlscratch/linear_regression.py) | Predict a number, solved exactly or by gradient descent |
 | [ridge](mlscratch/ridge.py) | Linear regression that keeps weights small, for columns that look alike |
 | [lasso](mlscratch/lasso.py) | Linear regression that sets the weights of useless columns to exactly zero |
