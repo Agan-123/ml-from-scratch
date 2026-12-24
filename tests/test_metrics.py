@@ -68,6 +68,38 @@ def test_roc_needs_both_classes():
         metrics.roc_curve([1, 1], [0.2, 0.7])
 
 
+def test_precision_recall_curve_matches_sklearn_even_with_ties():
+    rng = np.random.default_rng(4)
+    y = (rng.random(200) < 0.2).astype(int)
+    scores = np.round(rng.random(200) + y * 0.3, 1)
+    precision, recall, thresholds = metrics.precision_recall_curve(y, scores)
+    theirs = sk.precision_recall_curve(y, scores)  # sorted the other way round
+    np.testing.assert_allclose(precision, theirs[0][::-1])
+    np.testing.assert_allclose(recall, theirs[1][::-1])
+    np.testing.assert_allclose(thresholds[1:], theirs[2][::-1])
+    assert metrics.average_precision(y, scores) == pytest.approx(sk.average_precision_score(y, scores))
+
+
+def test_average_precision_by_hand():
+    # The two positives are 1st and 3rd in the ranking: precision 1/1 and 2/3.
+    assert metrics.average_precision([1, 0, 1, 0], [0.9, 0.8, 0.7, 0.1]) == pytest.approx((1 + 2 / 3) / 2)
+    # Equal scores say nothing: precision is the share of positives.
+    assert metrics.average_precision([1, 0, 0, 0], [0.5] * 4) == 0.25
+
+
+def test_average_precision_sees_false_alarms_that_auc_hides():
+    # 10 rare cases, all beaten by 20 of the 990 normal rows.
+    y = np.repeat([0, 1, 0], [20, 10, 970])
+    scores = np.repeat([0.9, 0.8, 0.1], [20, 10, 970])
+    assert metrics.roc_auc(y, scores) > 0.97
+    assert metrics.average_precision(y, scores) == pytest.approx(10 / 30)
+
+
+def test_precision_recall_curve_needs_a_positive_row():
+    with pytest.raises(ValueError):
+        metrics.precision_recall_curve([0, 0], [0.2, 0.7])
+
+
 def test_silhouette_matches_sklearn():
     X, _ = make_blobs(150, centers=3, cluster_std=2.0, random_state=0)
     labels = np.random.default_rng(0).integers(4, size=150)  # a poor grouping, on purpose

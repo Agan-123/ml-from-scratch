@@ -90,6 +90,46 @@ def roc_auc(y_true, scores, positive=1):
     return float(np.trapezoid(tpr, fpr))
 
 
+def precision_recall_curve(y_true, scores, positive=1):
+    """How precision and recall change as the threshold moves down.
+
+    Like roc_curve, but each point holds precision, the share of alarms that
+    were right, in place of the false alarm rate. This matters when positives
+    are rare. With 10 cases among 1000 rows, 20 false alarms are only 2 % of
+    the normal rows and hardly move the ROC curve. Yet if all 10 cases are
+    found as well, two out of every three alarms are wrong, and precision
+    shows that at once.
+
+    Returns precision, recall and the threshold for each point. The first
+    point has no alarms at all, and its precision is set to 1.
+    """
+    y_true, scores = _pair(y_true, scores)
+    is_positive = y_true == positive
+    if not is_positive.any():
+        raise ValueError("the precision-recall curve needs at least one positive row")
+    order = np.argsort(-scores, kind="stable")
+    scores, is_positive = scores[order], is_positive[order]
+    # The last row of each group of equal scores.
+    ends = np.r_[np.flatnonzero(np.diff(scores)), len(scores) - 1]
+    hits = np.cumsum(is_positive)[ends]
+    # Once every case is found, a lower threshold only adds false alarms.
+    # The points are kept, so that the curve shows them.
+    precision = np.r_[1, hits / (ends + 1)]
+    recall = np.r_[0, hits / hits[-1]]
+    return precision, recall, np.r_[np.inf, scores[ends]]
+
+
+def average_precision(y_true, scores, positive=1):
+    """The precision-recall curve as one number: 1 is perfect.
+
+    It is the mean of the precision at each step, weighted by how much recall
+    that step added. A model that guesses gets about the share of positive
+    rows, not 0.5 as with AUC, so compare the score with that share.
+    """
+    precision, recall, _ = precision_recall_curve(y_true, scores, positive)
+    return float(np.sum(np.diff(recall) * precision[1:]))
+
+
 def silhouette_samples(X, labels):
     """How well each point sits in its group, from -1 to 1. No true labels needed.
 
