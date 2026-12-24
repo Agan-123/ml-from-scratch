@@ -44,6 +44,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [adaboost](mlscratch/adaboost.py) | Combine many one-question trees, each one trained to fix the rows the ones before got wrong |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
+| [mean_shift](mlscratch/mean_shift.py) | Every point climbs to the most crowded place near it, and points that meet at the same peak form a group |
 | [agglomerative](mlscratch/agglomerative.py) | Start with every point alone and keep joining the closest groups, with four ways to measure "closest" |
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [isolation_forest](mlscratch/isolation_forest.py) | Find odd points without labels: cut the data at random, and see which rows end up alone after only a few cuts |

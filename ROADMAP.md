@@ -6,7 +6,12 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Mean shift clustering: every point climbs to the most crowded place near it
+- Multi-head attention, and a small transformer block with layer normalisation
+- Elastic net: ridge and lasso in one model
+- t-SNE, to draw data with many columns on a flat map
+- Isotonic regression and calibration curves, to make probabilities honest
+- Q-learning on a small made-up grid world
+- Matrix factorisation, to fill in missing ratings
 
 ## Projects
 - Finding odd readings among made-up sensor data
