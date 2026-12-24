@@ -14,5 +14,4 @@ in the code and clearly labelled as made up.
 - Matrix factorisation, to fill in missing ratings
 
 ## Projects
-- Search made-up notes for the ones most similar to a question, with TF-IDF and cosine similarity
 - A causal attention head learns to continue made-up repeating patterns of letters
