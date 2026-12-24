@@ -119,6 +119,85 @@ def test_dropout_keeps_the_average_signal_and_is_off_when_predicting():
     np.testing.assert_array_equal(model.predict_proba(X), model.predict_proba(X))
 
 
+@pytest.mark.parametrize("training", [True, False])
+def test_batch_norm_gradients_match_numerical_ones(training):
+    """In training the mean and spread come from the batch, so they move too
+    when a weight is nudged. When predicting they are fixed numbers."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(8, 3))
+    onehot = np.eye(2)[[0, 1] * 4]
+    model = MLPClassifier(hidden=(6, 5), batch_norm=True, l2=0.1, dropout=0.3)
+    model._start(3, 2, rng)
+    for param in model.params_:
+        param += rng.normal(0, 0.3, param.shape)
+
+    def loss():
+        return model.loss_and_gradients(X, onehot, np.random.default_rng(7) if training else None)
+
+    _, grads = loss()
+    assert len(grads) == len(model.params_) == 8  # 3 weights, 3 biases, 2 scales
+    for param, grad in zip(model.params_, grads):
+        numerical = np.zeros_like(param)
+        for i in np.ndindex(param.shape):
+            old = param[i]
+            param[i] = old + 1e-6
+            up = loss()[0]
+            param[i] = old - 1e-6
+            down = loss()[0]
+            param[i] = old
+            numerical[i] = (up - down) / 2e-6
+        np.testing.assert_allclose(grad, numerical, atol=1e-7)
+
+
+def test_batch_norm_trains_a_deep_network_from_a_poor_start():
+    """Large numbers far from 0: without normalising, plain SGD cannot learn."""
+    X, y = make_moons(400, noise=0.1, random_state=0)
+    X = X * 100 + 500
+    settings = dict(hidden=(16,) * 4, epochs=40, learning_rate=0.05)
+    with np.errstate(all="ignore"):
+        plain = MLPClassifier(**settings).fit(X, y)
+    normed = MLPClassifier(batch_norm=True, **settings).fit(X, y)
+    assert accuracy(y, plain.predict(X)) < 0.9
+    assert accuracy(y, normed.predict(X)) > 0.97
+
+
+def test_batch_norm_predicts_each_row_on_its_own():
+    X, y = make_moons(200, noise=0.1, random_state=0)
+    model = MLPClassifier(batch_norm=True, epochs=20).fit(X, y)
+    alone = np.vstack([model.predict_proba(row[None]) for row in X[:10]])
+    np.testing.assert_allclose(alone, model.predict_proba(X)[:10])
+
+
+def test_batch_norm_puts_back_its_averages_after_early_stopping():
+    X, y = make_moons(200, noise=0.3, random_state=0)
+    model = MLPClassifier(hidden=(32, 32), batch_norm=True, epochs=300,
+                          validation_fraction=0.25, patience=5).fit(X, y)
+    assert len(model.val_losses_) < 300
+    rows = np.random.default_rng(0).permutation(200)[:50]
+    loss = model.loss_and_gradients(X[rows], np.eye(2)[y[rows]])[0]
+    assert loss == pytest.approx(min(model.val_losses_))
+
+
+def test_batch_norm_needs_more_than_one_row_per_batch():
+    with pytest.raises(ValueError):
+        MLPClassifier(batch_norm=True, batch_size=1)
+    # 33 rows in batches of 32 leave one row over. Its spread is 0, which would
+    # upset the averages, so the network must not train on it alone.
+    sizes = []
+
+    class Watched(MLPClassifier):
+        def loss_and_gradients(self, X, onehot, rng=None):
+            if rng is not None:
+                sizes.append(len(X))
+            return super().loss_and_gradients(X, onehot, rng)
+
+    X, y = make_moons(33, noise=0.1, random_state=0)
+    Watched(batch_norm=True, epochs=2).fit(X, y)
+    assert sizes == [32, 32]
+    Watched(epochs=1).fit(X, y)
+    assert sizes == [32, 32, 32, 1]
+
+
 def test_bad_dropout_is_refused():
     with pytest.raises(ValueError):
         MLPClassifier(dropout=1.0)
