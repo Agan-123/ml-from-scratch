@@ -33,6 +33,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
 | [autodiff](mlscratch/autodiff.py) | A tiny automatic differentiation engine: write the loss, and it finds every gradient by walking the calculation backwards |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
+| [kernel_svm](mlscratch/kernel_svm.py) | A support vector machine whose border can bend: nearby support vectors vote through the RBF kernel |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column, or with word counts |
 | [lda](mlscratch/lda.py) | Linear discriminant analysis: classes as bell curves of one shared shape, and the directions that keep the classes furthest apart |
