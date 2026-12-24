@@ -45,6 +45,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
 | [agglomerative](mlscratch/agglomerative.py) | Start with every point alone and keep joining the closest groups, with four ways to measure "closest" |
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
+| [isolation_forest](mlscratch/isolation_forest.py) | Find odd points without labels: cut the data at random, and see which rows end up alone after only a few cuts |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |

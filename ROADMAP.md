@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Isolation forest, to find odd points
 - Hidden Markov model with the Viterbi algorithm
 - Batch normalisation for the neural network
 - Kernel SVM with the RBF kernel, for classes that no straight line can separate
