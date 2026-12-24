@@ -13,7 +13,6 @@ in the code and clearly labelled as made up.
 - Mean shift clustering: every point climbs to the most crowded place near it
 
 ## Projects
-- Choosing the number of groups: the elbow and the silhouette score on made-up blobs
 - Finding odd readings among made-up sensor data
 - Search made-up notes for the ones most similar to a question, with TF-IDF and cosine similarity
 - A causal attention head learns to continue made-up repeating patterns of letters
