@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Hidden Markov model with the Viterbi algorithm
 - Batch normalisation for the neural network
 - Kernel SVM with the RBF kernel, for classes that no straight line can separate
 - Mean shift clustering: every point climbs to the most crowded place near it
