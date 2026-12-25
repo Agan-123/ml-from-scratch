@@ -1,4 +1,4 @@
-"""A single attention head, the building block of transformers.
+"""Attention, the building block of transformers: a single head, then several.
 
 The input is a sequence: one row of numbers per position, such as one per
 word. Attention lets every position gather information from the others, and
@@ -88,3 +88,45 @@ class AttentionHead:
         # Sum over the sequences, as a linear layer sums over its rows.
         self.grads_ = [np.einsum("spi,spo->io", X, d) for d in (dQ, dK, dV)]
         return dQ @ self.query.T + dK @ self.key.T + dV @ self.value.T
+
+
+class MultiHeadAttention:
+    """Several attention heads side by side, each free to look somewhere else.
+
+    One head gives each position a single weighted mean. If it has to look at
+    two places, it must blend what it finds there. On small tasks that can
+    still work, because the size of each share carries information too. But
+    with several heads there is no need to blend: each brings back its own
+    answer. The answers are put next to each other, and a last weight matrix
+    mixes them:
+
+        output = [head 1, head 2, ...] @ mix
+
+    Each head works with d_model / heads numbers, so all heads together cost
+    about as much as one big head. The output has the same shape as the input,
+    (sequences, positions, d_model), so these layers can be stacked.
+    """
+
+    def __init__(self, d_model, heads, causal=False, seed=0):
+        if heads < 1 or d_model % heads:
+            raise ValueError("d_model must be a multiple of heads")
+        # Each head needs its own seed, so that the heads start out different
+        # and can learn to look at different things.
+        self.heads = [AttentionHead(d_model, d_model // heads, causal, seed=(seed, h)) for h in range(heads)]
+        self.mix = np.random.default_rng((seed, heads)).normal(0, 1 / np.sqrt(d_model), (d_model, d_model))
+
+    @property
+    def params(self):
+        return [p for head in self.heads for p in head.params] + [self.mix]
+
+    def forward(self, X):
+        self._joined = np.concatenate([head.forward(X) for head in self.heads], axis=-1)
+        return self._joined @ self.mix
+
+    def backward(self, grad_out):
+        # Each head gets the part of the error that belongs to its own columns.
+        parts = np.split(grad_out @ self.mix.T, len(self.heads), axis=-1)
+        grad_X = sum(head.backward(part) for head, part in zip(self.heads, parts))
+        grad_mix = np.einsum("spi,spo->io", self._joined, grad_out)
+        self.grads_ = [g for head in self.heads for g in head.grads_] + [grad_mix]
+        return grad_X

@@ -1,9 +1,23 @@
 import numpy as np
 import pytest
 
-from mlscratch.attention import AttentionHead
+from mlscratch.attention import AttentionHead, MultiHeadAttention
 from mlscratch.optimisers import Adam
 from mlscratch.softmax_regression import softmax
+
+
+def check_gradient(array, grad, loss):
+    """Move each number a little both ways, and see how much the loss changes."""
+    numerical = np.zeros_like(array)
+    for i in np.ndindex(array.shape):
+        old = array[i]
+        array[i] = old + 1e-6
+        up = loss()
+        array[i] = old - 1e-6
+        down = loss()
+        array[i] = old
+        numerical[i] = (up - down) / 2e-6
+    np.testing.assert_allclose(grad, numerical, atol=1e-6)
 
 
 @pytest.mark.parametrize("causal", [False, True])
@@ -20,16 +34,7 @@ def test_backward_matches_numerical_gradients(causal):
     head.forward(X)
     grad_X = head.backward(out_grad)
     for array, grad in [*zip(head.params, head.grads_), (X, grad_X)]:
-        numerical = np.zeros_like(array)
-        for i in np.ndindex(array.shape):
-            old = array[i]
-            array[i] = old + 1e-6
-            up = loss()
-            array[i] = old - 1e-6
-            down = loss()
-            array[i] = old
-            numerical[i] = (up - down) / 2e-6
-        np.testing.assert_allclose(grad, numerical, atol=1e-6)
+        check_gradient(array, grad, loss)
 
 
 def test_weights_add_up_to_one_and_causal_heads_never_look_ahead():
@@ -78,3 +83,56 @@ def test_learns_to_copy_the_first_token_to_every_position():
     # The head learned where to look: most of the weight is on position 0.
     share = head.weights_.mean(axis=(0, 1))
     assert share[0] > 0.5 and share.argmax() == 0
+
+
+def test_multi_head_backward_matches_numerical_gradients():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(2, 4, 6))
+    layer = MultiHeadAttention(6, heads=3, causal=True)
+    out_grad = rng.normal(size=X.shape)
+    layer.forward(X)
+    grad_X = layer.backward(out_grad)
+    assert len(layer.params) == len(layer.grads_) == 3 * 3 + 1
+    for array, grad in [*zip(layer.params, layer.grads_), (X, grad_X)]:
+        check_gradient(array, grad, lambda: (layer.forward(X) * out_grad).sum())
+
+
+def test_without_mixing_each_head_fills_its_own_columns():
+    X = np.random.default_rng(4).normal(size=(2, 5, 4))
+    layer = MultiHeadAttention(4, heads=2)
+    layer.mix = np.eye(4)
+    out = layer.forward(X)
+    np.testing.assert_allclose(out[:, :, :2], layer.heads[0].forward(X))
+    np.testing.assert_allclose(out[:, :, 2:], layer.heads[1].forward(X))
+
+
+def test_heads_start_out_different():
+    first, second = MultiHeadAttention(8, heads=2).heads
+    assert not np.allclose(first.query, second.query)
+
+
+def test_model_size_must_divide_by_the_heads():
+    with pytest.raises(ValueError):
+        MultiHeadAttention(8, heads=3)
+
+
+def test_two_heads_learn_to_name_the_first_and_the_last_token():
+    """Every position must name both tokens, so the layer has to look at two places."""
+    rng = np.random.default_rng(0)
+    n, length, kinds = 300, 4, 4
+    tokens = rng.integers(kinds, size=(n, length))
+    X = np.concatenate([np.eye(kinds)[tokens], np.broadcast_to(np.eye(length), (n, length, length))], axis=2)
+    answers = [np.repeat(tokens[:, [place]], length, axis=1).ravel() for place in (0, -1)]
+    size = kinds + length
+
+    layer = MultiHeadAttention(size, heads=2)
+    readouts = [rng.normal(0, 0.3, (size, kinds)) for _ in range(2)]
+    optimiser = Adam(learning_rate=0.02)
+    for _ in range(400):
+        out = layer.forward(X).reshape(-1, size)
+        errors = [(softmax(out @ r) - np.eye(kinds)[a]) / len(out) for r, a in zip(readouts, answers)]
+        layer.backward(sum(e @ r.T for e, r in zip(errors, readouts)).reshape(X.shape))
+        optimiser.step(layer.params + readouts, layer.grads_ + [out.T @ e for e in errors])
+    out = layer.forward(X).reshape(-1, size)
+    for readout, answer in zip(readouts, answers):
+        assert np.mean((out @ readout).argmax(axis=1) == answer) > 0.99
