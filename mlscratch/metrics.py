@@ -130,6 +130,41 @@ def average_precision(y_true, scores, positive=1):
     return float(np.sum(np.diff(recall) * precision[1:]))
 
 
+def calibration_curve(y_true, proba, bins=10, positive=1):
+    """Are the probabilities honest? Of the rows given 70 %, 70 % should be positive.
+
+    The rows are put into equally wide bins by their probability. For an
+    honest model, the mean probability in a bin is close to the share of
+    positive rows in it. If the share is nearer to one half than the
+    probability, the model is overconfident.
+
+    This is something else than ranking rows well. Halving every probability
+    leaves the AUC as it was, but makes the probabilities wrong.
+
+    Returns the mean probability, the share of positive rows and the number
+    of rows, for each bin that has any rows.
+    """
+    y_true, proba = _pair(y_true, proba)
+    if proba.min() < 0 or proba.max() > 1:
+        raise ValueError("probabilities must be between 0 and 1")
+    edges = np.linspace(0, 1, bins + 1)
+    which = np.searchsorted(edges[1:-1], proba)
+    counts = np.bincount(which, minlength=bins)
+    used = counts > 0
+    mean_proba = np.bincount(which, weights=proba, minlength=bins)[used] / counts[used]
+    share = np.bincount(which, weights=y_true == positive, minlength=bins)[used] / counts[used]
+    return mean_proba, share, counts[used]
+
+
+def calibration_error(y_true, proba, bins=10, positive=1):
+    """The mean gap between claimed and real chances, each bin weighted by its rows.
+
+    0 is best. With few rows, even an honest model gets a gap by luck.
+    """
+    mean_proba, share, counts = calibration_curve(y_true, proba, bins, positive)
+    return float(np.average(np.abs(mean_proba - share), weights=counts))
+
+
 def silhouette_samples(X, labels):
     """How well each point sits in its group, from -1 to 1. No true labels needed.
 

@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 from sklearn import metrics as sk
+from sklearn.calibration import calibration_curve as sk_calibration_curve
 from sklearn.datasets import make_blobs
 
 from mlscratch import metrics
@@ -98,6 +99,25 @@ def test_average_precision_sees_false_alarms_that_auc_hides():
 def test_precision_recall_curve_needs_a_positive_row():
     with pytest.raises(ValueError):
         metrics.precision_recall_curve([0, 0], [0.2, 0.7])
+
+
+def test_calibration_curve_matches_sklearn():
+    rng = np.random.default_rng(5)
+    proba = np.r_[rng.random(300) ** 2, 0, 0.1, 0.5, 1]  # also exactly on the edges
+    y = (rng.random(len(proba)) < proba).astype(int)
+    mean_proba, share, counts = metrics.calibration_curve(y, proba)
+    expected_share, expected_proba = sk_calibration_curve(y, proba, n_bins=10, strategy="uniform")
+    np.testing.assert_allclose(mean_proba, expected_proba)
+    np.testing.assert_allclose(share, expected_share)
+    assert counts.sum() == len(proba)
+
+
+def test_calibration_error_by_hand():
+    # Four rows at 0.9, three of them positive; one row at 0.2, negative.
+    error = metrics.calibration_error([1, 1, 1, 0, 0], [0.9, 0.9, 0.9, 0.9, 0.2])
+    assert error == pytest.approx((4 * 0.15 + 1 * 0.2) / 5)
+    with pytest.raises(ValueError):
+        metrics.calibration_error([0, 1], [0.5, 1.5])
 
 
 def test_silhouette_matches_sklearn():
