@@ -54,6 +54,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
+| [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |

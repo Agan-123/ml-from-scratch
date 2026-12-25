@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Q-learning on a small made-up grid world
 - Matrix factorisation, to fill in missing ratings
 
 ## Projects
