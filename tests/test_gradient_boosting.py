@@ -3,7 +3,7 @@ import pytest
 from sklearn.datasets import load_diabetes
 from sklearn.ensemble import GradientBoostingRegressor as SkBoosting
 
-from mlscratch.gradient_boosting import GradientBoostingRegressor
+from mlscratch.gradient_boosting import GradientBoostingClassifier, GradientBoostingRegressor
 from mlscratch.metrics import r2_score
 from mlscratch.preprocessing import train_test_split
 from mlscratch.regression_tree import DecisionTreeRegressor
@@ -70,3 +70,56 @@ def test_no_trees_predicts_the_mean():
 def test_bad_options_are_refused(option):
     with pytest.raises(ValueError):
         GradientBoostingRegressor(**option)
+
+
+@pytest.fixture(scope="module")
+def tumours():
+    from sklearn.datasets import load_breast_cancer
+
+    X, y = load_breast_cancer(return_X_y=True)
+    return train_test_split(X, y)
+
+
+def test_classifier_matches_sklearn(tumours):
+    from sklearn.ensemble import GradientBoostingClassifier as SkClassifier
+
+    X_train, _, y_train, _ = tumours
+    X_train = X_train.astype(np.float32)
+    ours = GradientBoostingClassifier(n_trees=30, max_depth=2).fit(X_train, y_train)
+    theirs = SkClassifier(n_estimators=30, max_depth=2, random_state=0).fit(X_train, y_train)
+    # Compared on the training rows: in a few small leaves, two questions on
+    # different columns split those rows in exactly the same way, and
+    # scikit-learn breaks such ties at random. Both choices give the same
+    # answer for every training row, but not always for new rows.
+    for ours_stage, theirs_stage in zip(
+        ours.staged_log_odds(X_train), theirs.staged_decision_function(X_train)
+    ):
+        np.testing.assert_allclose(ours_stage, theirs_stage.ravel(), rtol=1e-6, atol=1e-9)
+    np.testing.assert_allclose(ours.predict_proba(X_train), theirs.predict_proba(X_train), rtol=1e-6)
+
+
+def test_classifier_is_accurate_and_its_loss_falls(tumours):
+    X_train, X_test, y_train, y_test = tumours
+    model = GradientBoostingClassifier(n_trees=100, max_depth=2).fit(X_train, y_train)
+    assert np.mean(model.predict(X_test) == y_test) > 0.93
+    assert np.all(np.diff(model.train_losses_) < 0)
+
+
+def test_classifier_keeps_the_class_names():
+    X = [[0], [1], [2], [3], [4], [5]]
+    y = ["no", "no", "no", "yes", "yes", "yes"]
+    model = GradientBoostingClassifier(n_trees=20, max_depth=1).fit(X, y)
+    assert list(model.predict([[0.5], [4.5]])) == ["no", "yes"]
+    proba = model.predict_proba([[0.5], [4.5]])
+    np.testing.assert_allclose(proba.sum(axis=1), 1)
+    assert proba[0, 1] < 0.5 < proba[1, 1]
+
+
+def test_classifier_with_no_trees_predicts_the_share():
+    model = GradientBoostingClassifier(n_trees=0).fit([[1], [2], [3], [4]], [0, 1, 1, 1])
+    np.testing.assert_allclose(model.predict_proba([[9]])[:, 1], [0.75])
+
+
+def test_classifier_needs_two_classes():
+    with pytest.raises(ValueError):
+        GradientBoostingClassifier().fit([[1], [2], [3]], [0, 1, 2])

@@ -43,7 +43,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [decision_tree](mlscratch/decision_tree.py) | Classify by asking a chain of yes/no questions |
 | [regression_tree](mlscratch/regression_tree.py) | Predict a number with yes/no questions; each leaf gives the mean of its rows |
 | [random_forest](mlscratch/random_forest.py) | Let many trees, each a little different, vote |
-| [gradient_boosting](mlscratch/gradient_boosting.py) | Add small trees one at a time, each one fitting the errors left so far |
+| [gradient_boosting](mlscratch/gradient_boosting.py) | Add small trees one at a time, each one fitting the errors left so far; for two classes, the trees add up to log odds |
 | [adaboost](mlscratch/adaboost.py) | Combine many one-question trees, each one trained to fix the rows the ones before got wrong |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
