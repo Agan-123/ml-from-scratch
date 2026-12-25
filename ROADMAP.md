@@ -14,6 +14,5 @@ in the code and clearly labelled as made up.
 ## Projects
 - Five ways to find groups, compared on shapes that suit some and break others
 - Batch normalisation, dropout and early stopping: which one helps the digit network, and when
-- Honest probabilities: how overconfident is naive Bayes on tumours, and does isotonic regression repair it
 - Two stacked transformer blocks on the letter patterns, without being given the letter before
 - Slippery floors: how exploring more or less changes what Q-learning finds
