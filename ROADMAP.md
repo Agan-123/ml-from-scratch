@@ -17,4 +17,6 @@ in the code and clearly labelled as made up.
 - Batch normalisation, dropout and early stopping: which one helps the digit network, and when
 - Pixels of digits as a map: PCA, LDA and t-SNE side by side
 - Rare tumours: when accuracy and AUC look good and average precision does not
-- Recommend made-up films from a table of ratings with many gaps
+- Honest probabilities: how overconfident is naive Bayes on tumours, and does isotonic regression repair it
+- Two stacked transformer blocks on the letter patterns, without being given the letter before
+- Slippery floors: how exploring more or less changes what Q-learning finds
