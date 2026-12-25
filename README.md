@@ -51,6 +51,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [isolation_forest](mlscratch/isolation_forest.py) | Find odd points without labels: cut the data at random, and see which rows end up alone after only a few cuts |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
+| [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
