@@ -7,7 +7,6 @@ in the code and clearly labelled as made up.
 
 ## Algorithms
 - Multi-head attention, and a small transformer block with layer normalisation
-- Elastic net: ridge and lasso in one model
 - t-SNE, to draw data with many columns on a flat map
 - Isotonic regression and calibration curves, to make probabilities honest
 - Q-learning on a small made-up grid world

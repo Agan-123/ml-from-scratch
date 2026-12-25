@@ -31,6 +31,10 @@ class Lasso:
         self.max_rounds = max_rounds
         self.tol = tol
 
+    def _best_weight(self, fit_j, size):
+        """The best value of one weight while the others are held fixed."""
+        return soft_threshold(fit_j, self.alpha) / size
+
     def fit(self, X, y):
         X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)
         n_rows, n_cols = X.shape
@@ -49,7 +53,7 @@ class Lasso:
                 old = w[j]
                 # How well column j matches what is left, if w[j] were 0.
                 fit_j = Xc[:, j] @ (residual + Xc[:, j] * old) / n_rows
-                w[j] = soft_threshold(fit_j, self.alpha) / sizes[j]
+                w[j] = self._best_weight(fit_j, sizes[j])
                 residual -= Xc[:, j] * (w[j] - old)
                 biggest_change = max(biggest_change, abs(w[j] - old))
             if biggest_change < self.tol:
