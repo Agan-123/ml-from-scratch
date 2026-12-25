@@ -73,3 +73,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/letter_patterns](projects/letter_patterns.py) | One attention head learns to continue repeating letters by looking up what came next last time: 100 % right on patterns it never saw |
 | [projects/loaded_die](projects/loaded_die.py) | Which rolls came from a loaded die? A hidden Markov model gets 82.3 % right, and 81.8 % after learning the dice from rolls alone, where calling every six loaded gets 72.7 % |
 | [projects/film_ratings](projects/film_ratings.py) | Recommend made-up films from a table that is 64 % empty: two learned numbers per film bring the typical error down to 0.77 stars, where the mean of each film gives 1.08 |
+| [projects/digit_map](projects/digit_map.py) | 600 digits on a flat map: the nearest points name the right digit for 60.7 % with PCA, 67.5 % with LDA and 96.8 % with t-SNE, as often as with all 64 pixels |
