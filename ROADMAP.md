@@ -6,7 +6,11 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Matrix factorisation, to fill in missing ratings
+- Gradient boosting for classification: small trees that add up to log odds
+- Gaussian processes: predictions that say how unsure they are
+- A recurrent network, trained by backpropagation through time
+- An autoencoder: a network that squeezes digits through a narrow middle layer
+- Policy gradient: learn behaviour directly, without a table of values
 
 ## Projects
 - Five ways to find groups, compared on shapes that suit some and break others
