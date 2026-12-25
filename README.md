@@ -31,6 +31,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [neural_network](mlscratch/neural_network.py) | A neural network with ReLU layers, trained by backpropagation on small random batches, with early stopping, dropout and batch normalisation |
 | [convolution](mlscratch/convolution.py) | A convolution layer: small filters slide over an image and light up wherever they match. With max pooling, it makes a small convolutional network |
 | [attention](mlscratch/attention.py) | Attention, the building block of transformers: every position learns which others to look at, with one head or several side by side |
+| [transformer](mlscratch/transformer.py) | The block that language models stack: attention, then a small network, with layer normalisation and residual connections to keep tall stacks trainable |
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
 | [autodiff](mlscratch/autodiff.py) | A tiny automatic differentiation engine: write the loss, and it finds every gradient by walking the calculation backwards |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
