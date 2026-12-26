@@ -40,7 +40,9 @@ through them too. If e is the error for z, and each mean is over the batch:
 
 When predicting there may be only one row, so there is no batch to measure.
 The network then uses running averages of the means and variances it saw
-in training.
+in training. A batch of a few rows gives a poor mean and spread, which would
+harm both the training and these averages. So if less than half a batch is
+left at the end of a pass, those rows join the batch before.
 
 This does not replace scaling the columns. A tiny column next to a huge one
 is drowned out in the first weighted sum, before anything is normalised.
@@ -164,6 +166,12 @@ class MLPClassifier:
                 error = (error @ weights[layer].T) * (inputs[layer] > 0) * scales[layer - 1]
         return float(loss), grads
 
+    def _batches(self, order):
+        starts = list(range(0, len(order), self.batch_size))
+        if self.batch_norm and len(starts) > 1 and len(order) - starts[-1] < self.batch_size / 2:
+            starts.pop()  # too few rows for a good mean and spread: they join the batch before
+        return np.split(order, starts[1:])
+
     def fit(self, X, y):
         X = np.asarray(X, dtype=float)
         self.classes_, codes = np.unique(y, return_inverse=True)
@@ -181,10 +189,7 @@ class MLPClassifier:
         best, waited = np.inf, 0
         for epoch in range(self.epochs):
             order = rng.permutation(len(X))
-            for start in range(0, len(X), self.batch_size):
-                batch = order[start : start + self.batch_size]
-                if self.batch_norm and len(batch) == 1:
-                    continue  # one row left over has no spread to measure
+            for batch in self._batches(order):
                 _, grads = self.loss_and_gradients(X[batch], onehot[batch], rng)
                 optimiser.step(self.params_, grads)
             self.losses_.append(self.loss_and_gradients(X, onehot)[0])

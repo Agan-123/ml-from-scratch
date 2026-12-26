@@ -182,7 +182,8 @@ def test_batch_norm_needs_more_than_one_row_per_batch():
     with pytest.raises(ValueError):
         MLPClassifier(batch_norm=True, batch_size=1)
     # 33 rows in batches of 32 leave one row over. Its spread is 0, which would
-    # upset the averages, so the network must not train on it alone.
+    # upset the averages, so the network must not train on it alone. Few rows
+    # are almost as bad, so less than half a batch joins the batch before it.
     sizes = []
 
     class Watched(MLPClassifier):
@@ -193,9 +194,29 @@ def test_batch_norm_needs_more_than_one_row_per_batch():
 
     X, y = make_moons(33, noise=0.1, random_state=0)
     Watched(batch_norm=True, epochs=2).fit(X, y)
-    assert sizes == [32, 32]
-    Watched(epochs=1).fit(X, y)
-    assert sizes == [32, 32, 32, 1]
+    assert sizes == [33, 33]
+    sizes.clear()
+    Watched(epochs=1).fit(X, y)  # without batch normalisation nothing changes
+    assert sizes == [32, 1]
+    for rows, expected in [(20, [20]), (70, [32, 38]), (80, [32, 32, 16]), (64, [32, 32])]:
+        sizes.clear()
+        Watched(batch_norm=True, epochs=1).fit(np.resize(X, (rows, 2)), np.resize(y, rows))
+        assert sizes == expected
+
+
+def test_batch_norm_predicts_well_when_a_few_rows_are_left_over():
+    """1347 digits in batches of 32 leave 3 over. As a batch of their own, at the
+    end of each pass, they spoiled the averages that are used to predict."""
+    X, y = load_digits(return_X_y=True)
+    X_train, X_test, y_train, y_test = train_test_split(X, y)
+    X_train, y_train = X_train[:1347], y_train[:1347]
+    scaler = StandardScaler().fit(X_train)
+    X_train, X_test = scaler.transform(X_train), scaler.transform(X_test)
+    scores = []
+    for seed in range(5):
+        model = MLPClassifier(hidden=(32, 32, 32), batch_norm=True, learning_rate=0.2, epochs=5, seed=seed)
+        scores.append(accuracy(y_test, model.fit(X_train, y_train).predict(X_test)))
+    assert min(scores) > 0.9
 
 
 def test_bad_dropout_is_refused():
