@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Gaussian processes: predictions that say how unsure they are
 - A recurrent network, trained by backpropagation through time
 - An autoencoder: a network that squeezes digits through a narrow middle layer
 - Policy gradient: learn behaviour directly, without a table of values
