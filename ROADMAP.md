@@ -14,7 +14,6 @@ in the code and clearly labelled as made up.
 - Double Q-learning: why taking the best of noisy values makes you too hopeful
 
 ## Projects
-- Five ways to find groups, compared on shapes that suit some and break others
 - Batch normalisation, dropout and early stopping: which one helps the digit network, and when
 - Two stacked transformer blocks on the letter patterns, without being given the letter before
 - The next experiment: a Gaussian process picks which settings to try next, against a grid and random tries
