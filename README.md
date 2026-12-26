@@ -59,6 +59,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
 | [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration |
+| [policy_gradient](mlscratch/policy_gradient.py) | Learn behaviour directly from the rewards of whole walks, without a table of values. It can learn to flip a coin where two places look the same |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |
@@ -79,3 +80,4 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/digit_map](projects/digit_map.py) | 600 digits on a flat map: the nearest points name the right digit for 60.7 % with PCA, 67.5 % with LDA and 96.8 % with t-SNE, as often as with all 64 pixels |
 | [projects/rare_tumours](projects/rare_tumours.py) | The same weak model, tested where malignant tumours get rarer: AUC stays at 0.81, while average precision falls from 0.67 to 0.21, and finding 80 % of the cases means that 89 % of the alarms are false |
 | [projects/honest_probabilities](projects/honest_probabilities.py) | Naive Bayes claims 99 % or more for 96 % of tumours and is wrong on 4.4 % of those; isotonic regression cuts that to 1.7 %, but learned from 71 tumours it still says 0 % and 100 %. Logistic regression was honest from the start |
+| [projects/slippery_floors](projects/slippery_floors.py) | How much should Q-learning explore? On a dry floor not at all; on a slippery one, never exploring loses 0.19 of the best way's value, half random steps lose nothing, and only random steps lose 0.14 |
