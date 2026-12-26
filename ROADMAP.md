@@ -14,7 +14,6 @@ in the code and clearly labelled as made up.
 - Double Q-learning: why taking the best of noisy values makes you too hopeful
 
 ## Projects
-- Two stacked transformer blocks on the letter patterns, without being given the letter before
 - The next experiment: a Gaussian process picks which settings to try next, against a grid and random tries
 - How far back can it remember? A recurrent layer against attention, on ever longer sequences
 - Digits with noise: an autoencoder that learns to clean them, compared with PCA
