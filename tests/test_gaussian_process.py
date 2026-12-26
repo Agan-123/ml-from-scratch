@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from sklearn.datasets import load_diabetes
 from sklearn.gaussian_process import GaussianProcessRegressor
-from sklearn.gaussian_process.kernels import RBF, ConstantKernel
+from sklearn.gaussian_process.kernels import RBF, ConstantKernel, WhiteKernel
 
 from mlscratch.gaussian_process import GaussianProcess
 from mlscratch.preprocessing import StandardScaler
@@ -74,6 +74,39 @@ def test_samples_have_the_predicted_mean_and_spread():
     assert curves.shape == (5000, 20)
     np.testing.assert_allclose(curves.mean(axis=0), mean, atol=0.06)
     np.testing.assert_allclose(curves.std(axis=0), spread, atol=0.04)
+
+
+def test_slopes_of_the_log_likelihood_match_numerical_ones():
+    X, y = wave()
+    settings = np.log([0.7, 1.5, 0.3])
+
+    def fitted(logs):
+        return GaussianProcess(*np.exp(logs)).fit(X, y)
+
+    numerical = [(fitted(settings + nudge).log_likelihood_ - fitted(settings - nudge).log_likelihood_) / 2e-5
+                 for nudge in 1e-5 * np.eye(3)]
+    np.testing.assert_allclose(fitted(settings)._slopes(), numerical, rtol=1e-5)
+
+
+def test_tuning_finds_the_same_settings_as_sklearn():
+    X, y = wave(60)
+    ours = GaussianProcess().tune(X, y)
+    kernel = ConstantKernel(1.0) * RBF(1.0) + WhiteKernel(0.01)
+    theirs = GaussianProcessRegressor(kernel).fit(X, y - y.mean())
+    assert ours.log_likelihood_ == pytest.approx(theirs.log_marginal_likelihood_value_, abs=1e-3)
+    settings = np.exp(theirs.kernel_.theta) ** [0.5, 1, 0.5]  # they keep squares of height and noise
+    np.testing.assert_allclose([ours.height, ours.length, ours.noise], settings, rtol=0.02)
+    assert ours.noise == pytest.approx(0.1, abs=0.02)  # the noise that wave() adds
+
+
+def test_tuning_recovers_from_a_poor_start():
+    X, y = wave(60)
+    new = np.linspace(0.5, 5.5, 50)[:, None]
+    truth = np.sin(new[:, 0]) + 5
+    poor = GaussianProcess(length=0.1, height=1, noise=0.5)
+    before = np.mean((poor.fit(X, y).predict(new) - truth) ** 2)
+    after = np.mean((poor.tune(X, y).predict(new) - truth) ** 2)
+    assert after < before / 5
 
 
 def test_bad_settings_are_refused():

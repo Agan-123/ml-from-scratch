@@ -28,11 +28,30 @@ how sure the model is depends only on where you measured, and on the settings.
 The inverse is never calculated. The Cholesky factor L, a triangular matrix
 with L @ L.T = C, does the same job with smaller rounding errors. The work
 grows with the cube of the number of rows, so this suits small data.
+
+Which length, height and noise should you use? With other models you would try
+some and compare them on rows kept aside. Here the training rows are enough.
+The settings say how likely every set of answers is, so ask which settings
+make the answers we got most likely. The logarithm of that is
+
+    log likelihood = -1/2 y . C^-1 y  -  1/2 log det C  -  n/2 log(2 pi)
+
+The first part rewards settings that fit the answers. The second punishes
+settings that would fit nearly anything, such as a very short length. So the
+two keep each other in balance. tune() climbs to the top with Adam, using the
+slope for each setting s:
+
+    slope = 1/2 * sum of (p p.T - C^-1) * (slope of C for s),   p = C^-1 y
+
+It climbs from the settings you gave. There can be more than one top, for
+example "a smooth curve with noise" and "a wild curve without noise", so other
+starting points may end somewhere else. Compare them by log_likelihood_.
 """
 
 import numpy as np
 
 from mlscratch.kernel_svm import rbf_kernel
+from mlscratch.optimisers import Adam
 
 
 class GaussianProcess:
@@ -54,7 +73,39 @@ class GaussianProcess:
         C = self._kernel(self.X_, self.X_) + self.noise**2 * np.eye(len(y))
         self._L = np.linalg.cholesky(C)
         self._pull = np.linalg.solve(self._L.T, np.linalg.solve(self._L, y - self.mean_))  # C^-1 y
+        # The determinant of C is the squared product of the diagonal of L.
+        self.log_likelihood_ = float(-(y - self.mean_) @ self._pull / 2 - np.log(np.diag(self._L)).sum()
+                                     - len(y) / 2 * np.log(2 * np.pi))
         return self
+
+    def _slopes(self):
+        """The slope of the log likelihood for the logs of length, height and noise."""
+        K = self._kernel(self.X_, self.X_)
+        square = -2 * np.log(rbf_kernel(self.X_, self.X_, 1 / (2 * self.length**2)) + 1e-300)
+        inverse = np.linalg.solve(self._L.T, np.linalg.solve(self._L, np.eye(len(K))))
+        A = np.outer(self._pull, self._pull) - inverse
+        # square holds |x - z|^2 / length^2, which is the slope of log K for log length.
+        return np.array([(A * K * square).sum() / 2, (A * K).sum(), self.noise**2 * np.trace(A)])
+
+    def tune(self, X, y, steps=500, learning_rate=0.05):
+        """Change length, height and noise to the most likely ones, and fit.
+
+        It moves the logarithms, so that the settings stay above 0 and a step
+        means "a few percent more" for each of them, whatever their size.
+        """
+        logs = np.log([self.length, self.height, self.noise])
+        optimiser = Adam(learning_rate)
+        best, best_logs = -np.inf, logs.copy()
+        for _ in range(steps):
+            self.length, self.height, self.noise = (float(s) for s in np.exp(logs))
+            self.fit(X, y)
+            if self.log_likelihood_ > best:
+                best, best_logs = self.log_likelihood_, logs.copy()
+            optimiser.step([logs], [-self._slopes()])  # minus, as Adam walks downhill
+            # Noise far below the height gives nothing but rounding errors.
+            logs[2] = max(logs[2], logs[1] - np.log(1e4))
+        self.length, self.height, self.noise = (float(s) for s in np.exp(best_logs))
+        return self.fit(X, y)
 
     def predict(self, X, return_spread=False):
         """The mean at each row and, if asked, the spread of the true curve there.

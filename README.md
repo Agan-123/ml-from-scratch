@@ -27,7 +27,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [lasso](mlscratch/lasso.py) | Linear regression that sets the weights of useless columns to exactly zero |
 | [elastic_net](mlscratch/elastic_net.py) | Ridge and lasso in one model: drops useless columns, and shares the weight between columns that look alike |
 | [isotonic](mlscratch/isotonic.py) | The best fit that never goes down, which can also turn overconfident probabilities into honest ones |
-| [gaussian_process](mlscratch/gaussian_process.py) | Predict a number and say how unsure the answer is: sure near the data, and honest about knowing nothing far away |
+| [gaussian_process](mlscratch/gaussian_process.py) | Predict a number and say how unsure the answer is: sure near the data, and honest about knowing nothing far away. It can tune its own settings without rows kept aside |
 | [logistic_regression](mlscratch/logistic_regression.py) | Predict the probability of one of two classes |
 | [softmax_regression](mlscratch/softmax_regression.py) | Predict the probability of each of many classes |
 | [neural_network](mlscratch/neural_network.py) | A neural network with ReLU layers, trained by backpropagation on small random batches, with early stopping, dropout and batch normalisation |
