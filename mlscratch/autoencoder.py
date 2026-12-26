@@ -1,0 +1,104 @@
+"""An autoencoder: a network that learns to compress, without any labels.
+
+The network has one task: give back its own input. That would be easy, if the
+data did not have to pass through a narrow layer in the middle:
+
+    64 pixels -> 32 units -> 2 numbers -> 32 units -> 64 pixels
+                 encoder      the code     decoder
+
+Only what fits in the code can be used to rebuild the input. So the network
+must find out what the rows have in common, which the decoder can know by
+heart, and what makes each row different, which must go into the code.
+
+The loss is the mean squared difference between the input and the output, and
+backpropagation works as in neural_network.py. The hidden layers use ReLU. The
+code and the output do not, because they must be free to be any number.
+
+Compare PCA (pca.py), which also squeezes rows into a few numbers. PCA can
+only use straight directions. Without hidden layers an autoencoder can do no
+better: its lowest possible error is that of PCA. With hidden layers it can
+follow the data around bends, so the same number of code numbers can hold
+more. The price is that it needs many small steps where PCA has an exact
+answer, and that with little data it can learn the rows by heart.
+"""
+
+import numpy as np
+
+from mlscratch.optimisers import make_optimiser
+
+
+class Autoencoder:
+    """code is the number of values in the middle, and hidden the sizes of the
+    layers before it. The decoder has the same layers in reverse order.
+    Columns should have similar scales, as every column counts equally."""
+
+    def __init__(self, code=2, hidden=(32,), learning_rate=0.001, epochs=100, batch_size=32,
+                 optimiser="adam", seed=0):
+        if code < 1:
+            raise ValueError("code must be at least 1")
+        self.code = code
+        self.hidden = tuple(hidden)
+        self.learning_rate = learning_rate
+        self.epochs = epochs
+        self.batch_size = batch_size
+        self.optimiser = optimiser
+        self.seed = seed
+
+    def _start(self, n_columns, rng):
+        sizes = (n_columns, *self.hidden, self.code, *self.hidden[::-1], n_columns)
+        self._middle = len(self.hidden) + 1  # the number of layers in the encoder
+        self.params_ = []
+        for layer, (a, b) in enumerate(zip(sizes[:-1], sizes[1:])):
+            # ReLU throws half of the signal away, so its layers start twice as strong.
+            strength = 2 if self._bends(layer) else 1
+            self.params_ += [rng.normal(0, np.sqrt(strength / a), (a, b)), np.zeros(b)]
+
+    def _bends(self, layer):
+        """ReLU after every layer, except the ones that give the code and the output."""
+        return layer not in (self._middle - 1, 2 * self._middle - 1)
+
+    def _run(self, X, first, last):
+        """The input of layers first to last - 1, and then the output of the last one."""
+        steps = [np.asarray(X, dtype=float)]
+        for layer in range(first, last):
+            out = steps[-1] @ self.params_[2 * layer] + self.params_[2 * layer + 1]
+            steps.append(np.maximum(0, out) if self._bends(layer) else out)
+        return steps
+
+    def loss_and_gradients(self, X):
+        steps = self._run(X, 0, 2 * self._middle)
+        difference = steps[-1] - steps[0]
+        grads = [None] * len(self.params_)
+        error = 2 * difference / difference.size
+        for layer in reversed(range(2 * self._middle)):
+            if self._bends(layer):
+                error = error * (steps[layer + 1] > 0)
+            grads[2 * layer] = steps[layer].T @ error
+            grads[2 * layer + 1] = error.sum(axis=0)
+            error = error @ self.params_[2 * layer].T
+        return float(np.mean(difference**2)), grads
+
+    def fit(self, X):
+        X = np.asarray(X, dtype=float)
+        rng = np.random.default_rng(self.seed)
+        self._start(X.shape[1], rng)
+        optimiser = make_optimiser(self.optimiser, self.learning_rate)
+        self.losses_ = []
+        for _ in range(self.epochs):
+            order = rng.permutation(len(X))
+            for start in range(0, len(X), self.batch_size):
+                _, grads = self.loss_and_gradients(X[order[start : start + self.batch_size]])
+                optimiser.step(self.params_, grads)
+            self.losses_.append(float(np.mean((self.reconstruct(X) - X) ** 2)))
+        return self
+
+    def transform(self, X):
+        """The code of every row."""
+        return self._run(X, 0, self._middle)[-1]
+
+    def inverse_transform(self, Z):
+        """Rows rebuilt from codes. The codes may be made up, too."""
+        return self._run(Z, self._middle, 2 * self._middle)[-1]
+
+    def reconstruct(self, X):
+        return self.inverse_transform(self.transform(X))

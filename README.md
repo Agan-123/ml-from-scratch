@@ -54,6 +54,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [isolation_forest](mlscratch/isolation_forest.py) | Find odd points without labels: cut the data at random, and see which rows end up alone after only a few cuts |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
+| [autoencoder](mlscratch/autoencoder.py) | A network that squeezes its input through a narrow middle layer and rebuilds it: like PCA, but it can follow bends |
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
