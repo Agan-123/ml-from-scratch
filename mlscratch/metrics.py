@@ -213,3 +213,36 @@ def silhouette_score(X, labels):
     small. Both lower the score.
     """
     return float(silhouette_samples(X, labels).mean())
+
+
+def adjusted_rand_index(labels_true, labels):
+    """How well two groupings of the same points agree. 1: they are the same.
+
+    Accuracy does not work for groups, because their numbers mean nothing: 0 0 1
+    and 1 1 0 are the same grouping. So look at pairs of points instead, and
+    count the pairs that are together in both groupings.
+
+    Even groups made at random put some pairs together. That number, expected
+    from the group sizes alone, is subtracted:
+
+        index = (together in both - expected) / (highest possible - expected)
+
+    where "highest possible" is the mean of the numbers of pairs that each
+    grouping puts together. Random groups get about 0. Below 0 means that they
+    agree less than by luck.
+    """
+    labels_true, labels = _pair(labels_true, labels)
+    true_codes = np.unique(labels_true, return_inverse=True)[1]
+    codes = np.unique(labels, return_inverse=True)[1]
+    table = np.zeros((true_codes.max() + 1, codes.max() + 1))
+    np.add.at(table, (true_codes, codes), 1)
+
+    def pairs(counts):
+        return np.sum(counts * (counts - 1) / 2)
+
+    in_true, in_other = pairs(table.sum(axis=1)), pairs(table.sum(axis=0))
+    highest = (in_true + in_other) / 2
+    expected = in_true * in_other / max(pairs(np.array([len(labels)])), 1)
+    if highest == expected:  # both are one big group, or both leave every point alone
+        return 1.0
+    return float((pairs(table) - expected) / (highest - expected))

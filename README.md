@@ -19,7 +19,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 
 | Part | What it does |
 |------|--------------|
-| [metrics](mlscratch/metrics.py) | Accuracy, precision, recall, F1, R2, ROC curves, AUC, precision-recall curves for rare cases, calibration curves that show if probabilities are honest, and the silhouette score for groups found without labels |
+| [metrics](mlscratch/metrics.py) | Accuracy, precision, recall, F1, R2, ROC curves, AUC, precision-recall curves for rare cases, calibration curves that show if probabilities are honest, and two scores for groups: the silhouette, which needs no true labels, and the adjusted Rand index, which compares two groupings |
 | [preprocessing](mlscratch/preprocessing.py) | Split data into training and test parts, scale columns, and add polynomial columns |
 | [cross_validation](mlscratch/cross_validation.py) | Score a model k times, each time testing on a different part of the data, and grid-search its settings |
 | [linear_regression](mlscratch/linear_regression.py) | Predict a number, solved exactly or by gradient descent |

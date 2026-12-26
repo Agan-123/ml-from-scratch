@@ -145,6 +145,26 @@ def test_silhouette_signs():
     assert metrics.silhouette_samples(X, [0, 1, 1, 1])[0] == 0  # alone in its group
 
 
+def test_adjusted_rand_index_by_hand():
+    # Pairs together: 2 in the first grouping, 3 in the second, 1 in both, 6 in all.
+    # Expected by luck 2 * 3 / 6 = 1, so the index is (1 - 1) / (2.5 - 1) = 0.
+    assert metrics.adjusted_rand_index([0, 0, 1, 1], [0, 0, 0, 1]) == 0
+    # The numbers and names of the groups do not matter.
+    assert metrics.adjusted_rand_index([0, 0, 1, 2], ["b", "b", "c", "a"]) == 1
+    assert metrics.adjusted_rand_index([0, 0, 1, 1], [0, 1, 0, 1]) < 0
+
+
+def test_adjusted_rand_index_matches_sklearn():
+    rng = np.random.default_rng(0)
+    truth = rng.integers(4, size=200)
+    for share_changed in (0, 0.2, 0.6, 1):
+        labels = np.where(rng.random(200) < share_changed, rng.integers(-1, 6, size=200), truth)
+        assert metrics.adjusted_rand_index(truth, labels) == pytest.approx(sk.adjusted_rand_score(truth, labels))
+    for same in ([0] * 5, list(range(5)), [3]):  # one group, or every point alone
+        assert metrics.adjusted_rand_index(same, same) == 1
+    assert metrics.adjusted_rand_index([0] * 5, range(5)) == 0
+
+
 def test_silhouette_needs_two_groups_and_fewer_than_the_points():
     with pytest.raises(ValueError):
         metrics.silhouette_score([[0.0], [1.0], [2.0]], [0, 0, 0])
