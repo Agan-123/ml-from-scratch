@@ -17,7 +17,6 @@ in the code and clearly labelled as made up.
 - Shapley values: share out one prediction fairly between the columns
 
 ## Projects
-- The next experiment: a Gaussian process picks which settings to try next, against a grid and random tries
 - How far back can it remember? A recurrent layer against attention, on ever longer sequences
 - Digits with noise: an autoencoder that learns to clean them, compared with PCA
 - What does one transformer block do instead of a look-up? Test the rules it could be using, as asked in two_blocks
