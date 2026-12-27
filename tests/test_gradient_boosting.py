@@ -122,4 +122,38 @@ def test_classifier_with_no_trees_predicts_the_share():
 
 def test_classifier_needs_two_classes():
     with pytest.raises(ValueError):
-        GradientBoostingClassifier().fit([[1], [2], [3]], [0, 1, 2])
+        GradientBoostingClassifier().fit([[1], [2], [3]], [1, 1, 1])
+
+
+@pytest.fixture(scope="module")
+def wine():
+    from sklearn.datasets import load_wine
+
+    X, y = load_wine(return_X_y=True)
+    return train_test_split(X.astype(np.float32), y)
+
+
+def test_three_classes_match_sklearn(wine):
+    from sklearn.ensemble import GradientBoostingClassifier as SkClassifier
+
+    X_train, _, y_train, _ = wine
+    ours = GradientBoostingClassifier(n_trees=15, max_depth=2).fit(X_train, y_train)
+    theirs = SkClassifier(n_estimators=15, max_depth=2, random_state=0).fit(X_train, y_train)
+    # Compared on the training rows, for the same reason as with two classes.
+    np.testing.assert_allclose(ours.predict_proba(X_train), theirs.predict_proba(X_train), rtol=1e-5)
+
+
+def test_three_classes_are_told_apart_and_the_loss_falls(wine):
+    X_train, X_test, y_train, y_test = wine
+    names = np.array(["red", "white", "rose"])
+    model = GradientBoostingClassifier(n_trees=40, max_depth=2).fit(X_train, names[y_train])
+    assert np.mean(model.predict(X_test) == names[y_test]) > 0.93
+    assert np.all(np.diff(model.train_losses_) < 0)
+    assert len(model.trees_) == 40 and len(model.trees_[0]) == 3
+    assert model.decision_function(X_test).shape == (len(X_test), 3)
+    np.testing.assert_allclose(model.predict_proba(X_test).sum(axis=1), 1)
+
+
+def test_three_classes_with_no_trees_predict_the_shares():
+    model = GradientBoostingClassifier(n_trees=0).fit([[1], [2], [3], [4]], [0, 1, 2, 2])
+    np.testing.assert_allclose(model.predict_proba([[9]]), [[0.25, 0.25, 0.5]])

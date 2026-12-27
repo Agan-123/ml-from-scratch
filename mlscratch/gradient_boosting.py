@@ -34,11 +34,20 @@ be any number, and the sigmoid turns the total into a probability:
    sum(y - p) / sum(p * (1 - p)) over its rows. Where p is near 0 or 1, the
    log loss curves sharply, and the step is larger.
 5. Add learning_rate times the tree to the log odds, and go back to step 2.
+
+With more than two classes, every class gets its own score, and softmax turns
+the scores of a row into probabilities that add up to 1. Each round then grows
+one tree per class, fitted to (1 if the row has this class, else 0) - p for
+that class. The leaves get the same Newton step, times (classes - 1) / classes.
+That factor is there because the scores are not free: adding the same number
+to all of them changes no probability. So 100 rounds with 10 classes are 1000
+trees.
 """
 
 import numpy as np
 
 from mlscratch.regression_tree import DecisionTreeRegressor, Split
+from mlscratch.softmax_regression import softmax
 
 
 class GradientBoostingRegressor:
@@ -103,8 +112,22 @@ def _leaf(tree, row):
     return node
 
 
+def _probabilities(scores):
+    """One column of scores holds log odds, for two classes. More columns go through softmax."""
+    if scores.shape[1] > 1:
+        return softmax(scores)
+    p = _sigmoid(scores)
+    return np.hstack([1 - p, p])
+
+
 class GradientBoostingClassifier:
-    """For exactly two classes. classes_[1] is the positive one."""
+    """For two or more classes. n_trees counts rounds: with more than two
+    classes, every round grows one tree per class.
+
+    trees_ holds one list of trees per round. For two classes there is one
+    score per row, the log odds of classes_[1]. For more, there is one score
+    per class.
+    """
 
     def __init__(
         self, n_trees=100, learning_rate=0.1, max_depth=3, min_samples_leaf=1, subsample=1.0, seed=0
@@ -123,59 +146,78 @@ class GradientBoostingClassifier:
     def fit(self, X, y):
         X = np.asarray(X, dtype=float)
         self.classes_, codes = np.unique(np.asarray(y), return_inverse=True)
-        if len(self.classes_) != 2:
-            raise ValueError("GradientBoostingClassifier needs exactly two classes")
-        y = codes.astype(float)
+        n_classes = len(self.classes_)
+        if n_classes < 2:
+            raise ValueError("GradientBoostingClassifier needs at least two classes")
         rng = np.random.default_rng(self.seed)
-        n_rows = len(y)
+        n_rows = len(X)
         n_used = max(1, round(self.subsample * n_rows))
 
-        share = y.mean()
-        self.start_ = float(np.log(share / (1 - share)))
-        log_odds = np.full(n_rows, self.start_)
+        target = np.eye(n_classes)[codes]
+        shares = target.mean(axis=0)
+        if n_classes == 2:
+            self.start_ = np.log(shares[1:] / shares[:1])
+            target, factor = target[:, 1:], 1.0
+        else:
+            self.start_, factor = np.log(shares), (n_classes - 1) / n_classes
+        n_scores = target.shape[1]
+
+        scores = np.tile(self.start_, (n_rows, 1))
         self.trees_ = []
         self.train_losses_ = []
         for _ in range(self.n_trees):
-            p = _sigmoid(log_odds)
-            residual = y - p
+            # All trees of a round see the same probabilities, from before the round.
+            p = _probabilities(scores)[:, -n_scores:]
+            residual = target - p
             rows = rng.permutation(n_rows)[:n_used] if n_used < n_rows else np.arange(n_rows)
-            tree = DecisionTreeRegressor(
-                max_depth=self.max_depth, min_samples_leaf=self.min_samples_leaf
-            ).fit(X[rows], residual[rows])
-
-            # The Newton step for each leaf, from the rows the tree was fitted on.
-            leaves = [_leaf(tree, X[i]) for i in rows]
-            totals = {}
-            for leaf, i in zip(leaves, rows):
-                top, bottom = totals.get(id(leaf), (0.0, 0.0))
-                totals[id(leaf)] = top + residual[i], bottom + p[i] * (1 - p[i])
-            for leaf in leaves:
-                top, bottom = totals[id(leaf)]
-                leaf.value = top / bottom if bottom > 1e-150 else 0.0
-
-            log_odds += self.learning_rate * tree.predict(X)
-            self.trees_.append(tree)
-            p = np.clip(_sigmoid(log_odds), 1e-15, 1 - 1e-15)
-            self.train_losses_.append(float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))))
+            trees = [self._grow(X[rows], residual[rows, k], p[rows, k], factor) for k in range(n_scores)]
+            scores += self.learning_rate * np.column_stack([tree.predict(X) for tree in trees])
+            self.trees_.append(trees)
+            p_true = _probabilities(scores)[np.arange(n_rows), codes]
+            self.train_losses_.append(float(-np.mean(np.log(np.maximum(p_true, 1e-15)))))
         return self
 
-    def staged_log_odds(self, X):
-        """Yield the log odds after 1 tree, after 2 trees, and so on."""
+    def _grow(self, X, residual, p, factor):
+        """A tree fitted to the residuals, with a Newton step in every leaf."""
+        tree = DecisionTreeRegressor(
+            max_depth=self.max_depth, min_samples_leaf=self.min_samples_leaf
+        ).fit(X, residual)
+        leaves = [_leaf(tree, row) for row in X]
+        totals = {}
+        for leaf, r, curve in zip(leaves, residual, p * (1 - p)):
+            top, bottom = totals.get(id(leaf), (0.0, 0.0))
+            totals[id(leaf)] = top + r, bottom + curve
+        for leaf in leaves:
+            top, bottom = totals[id(leaf)]
+            leaf.value = float(factor * top / bottom) if bottom > 1e-150 else 0.0
+        return tree
+
+    def _staged_scores(self, X):
+        """The scores at the start, after 1 round, after 2 rounds, and so on."""
         X = np.asarray(X, dtype=float)
-        log_odds = np.full(len(X), self.start_)
-        for tree in self.trees_:
-            log_odds = log_odds + self.learning_rate * tree.predict(X)
-            yield log_odds
+        scores = np.tile(self.start_, (len(X), 1))
+        yield scores
+        for trees in self.trees_:
+            scores = scores + self.learning_rate * np.column_stack([tree.predict(X) for tree in trees])
+            yield scores
+
+    def staged_log_odds(self, X):
+        """Yield the scores after 1 round, after 2 rounds, and so on: one log
+        odds per row for two classes, and one column per class for more."""
+        stages = self._staged_scores(X)
+        next(stages)
+        for scores in stages:
+            yield scores[:, 0] if scores.shape[1] == 1 else scores
 
     def decision_function(self, X):
-        log_odds = np.full(len(X), self.start_)
-        for log_odds in self.staged_log_odds(X):
+        for scores in self._staged_scores(X):
             pass
-        return log_odds
+        return scores[:, 0] if scores.shape[1] == 1 else scores
 
     def predict_proba(self, X):
-        p = _sigmoid(self.decision_function(X))
-        return np.column_stack([1 - p, p])
+        for scores in self._staged_scores(X):
+            pass
+        return _probabilities(scores)
 
     def predict(self, X):
-        return self.classes_[(self.decision_function(X) > 0).astype(int)]
+        return self.classes_[self.predict_proba(X).argmax(axis=1)]
