@@ -61,6 +61,38 @@ def test_beats_pca_on_digits_it_has_not_seen():
     assert error(model, X[1300:]) < 0.9 * error(PCA(2).fit(X[:1300]), X[1300:])
 
 
+def test_backpropagation_with_another_target():
+    rng = np.random.default_rng(0)
+    X, target = rng.normal(size=(2, 7, 4))
+    model = Autoencoder(code=2, hidden=())
+    model._start(4, rng)
+    loss, grads = model.loss_and_gradients(X, target)
+    assert loss == pytest.approx(np.mean((model.reconstruct(X) - target) ** 2))
+    model.params_[0][1, 1] += 1e-6
+    assert model.loss_and_gradients(X, target)[0] - loss == pytest.approx(1e-6 * grads[0][1, 1], rel=1e-3)
+
+
+def test_with_noise_it_learns_to_move_points_back_to_the_clean_shape():
+    """Clean rows lie on a circle, so the cleaned rows should be near length 1."""
+    rng = np.random.default_rng(0)
+    angle = rng.uniform(0, 2 * np.pi, 600)
+    X = np.column_stack([np.cos(angle), np.sin(angle)])
+    noisy = X + rng.normal(0, 0.3, X.shape)
+    options = dict(code=8, hidden=(32,), epochs=60, learning_rate=0.005)
+    copier, cleaner = Autoencoder(**options).fit(X), Autoencoder(noise=0.3, **options).fit(X)
+
+    def off_the_circle(rows):
+        return np.mean((np.linalg.norm(rows, axis=1) - 1) ** 2)
+
+    assert off_the_circle(cleaner.reconstruct(noisy)) < off_the_circle(noisy) / 3
+    assert np.mean((cleaner.reconstruct(noisy) - X) ** 2) < 0.8 * np.mean((copier.reconstruct(noisy) - X) ** 2)
+
+
+def test_noise_must_not_be_negative():
+    with pytest.raises(ValueError):
+        Autoencoder(noise=-0.1)
+
+
 def test_shapes_and_seed():
     X = np.random.default_rng(0).normal(size=(20, 5))
     model = Autoencoder(code=3, hidden=(8, 4), epochs=2).fit(X)

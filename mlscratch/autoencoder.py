@@ -20,6 +20,12 @@ better: its lowest possible error is that of PCA. With hidden layers it can
 follow the data around bends, so the same number of code numbers can hold
 more. The price is that it needs many small steps where PCA has an exact
 answer, and that with little data it can learn the rows by heart.
+
+With `noise` above 0 it learns to clean instead of to copy. Every batch gets
+fresh random noise, but the target stays the clean row. The network never sees
+the same noise twice, so all it can learn is what clean rows look like, and to
+move its input towards that. This is called a denoising autoencoder. Afterwards
+reconstruct(X) returns cleaned rows.
 """
 
 import numpy as np
@@ -30,18 +36,24 @@ from mlscratch.optimisers import make_optimiser
 class Autoencoder:
     """code is the number of values in the middle, and hidden the sizes of the
     layers before it. The decoder has the same layers in reverse order.
-    Columns should have similar scales, as every column counts equally."""
+    Columns should have similar scales, as every column counts equally.
+
+    noise is the spread of the random numbers added to the input in training.
+    losses_ holds the error on the rows as they are, without added noise."""
 
     def __init__(self, code=2, hidden=(32,), learning_rate=0.001, epochs=100, batch_size=32,
-                 optimiser="adam", seed=0):
+                 optimiser="adam", noise=0.0, seed=0):
         if code < 1:
             raise ValueError("code must be at least 1")
+        if noise < 0:
+            raise ValueError("noise must be 0 or more")
         self.code = code
         self.hidden = tuple(hidden)
         self.learning_rate = learning_rate
         self.epochs = epochs
         self.batch_size = batch_size
         self.optimiser = optimiser
+        self.noise = noise
         self.seed = seed
 
     def _start(self, n_columns, rng):
@@ -65,9 +77,10 @@ class Autoencoder:
             steps.append(np.maximum(0, out) if self._bends(layer) else out)
         return steps
 
-    def loss_and_gradients(self, X):
+    def loss_and_gradients(self, X, target=None):
+        """The target is what the output should be: X itself, unless you give another."""
         steps = self._run(X, 0, 2 * self._middle)
-        difference = steps[-1] - steps[0]
+        difference = steps[-1] - (steps[0] if target is None else target)
         grads = [None] * len(self.params_)
         error = 2 * difference / difference.size
         for layer in reversed(range(2 * self._middle)):
@@ -87,7 +100,9 @@ class Autoencoder:
         for _ in range(self.epochs):
             order = rng.permutation(len(X))
             for start in range(0, len(X), self.batch_size):
-                _, grads = self.loss_and_gradients(X[order[start : start + self.batch_size]])
+                clean = X[order[start : start + self.batch_size]]
+                seen = clean + rng.normal(0, self.noise, clean.shape) if self.noise else clean
+                _, grads = self.loss_and_gradients(seen, clean)
                 optimiser.step(self.params_, grads)
             self.losses_.append(float(np.mean((self.reconstruct(X) - X) ** 2)))
         return self

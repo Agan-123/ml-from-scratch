@@ -57,7 +57,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [isolation_forest](mlscratch/isolation_forest.py) | Find odd points without labels: cut the data at random, and see which rows end up alone after only a few cuts |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [kernel_pca](mlscratch/kernel_pca.py) | PCA that can follow rings and moons: a kernel stands in for columns that are never made |
-| [autoencoder](mlscratch/autoencoder.py) | A network that squeezes its input through a narrow middle layer and rebuilds it: like PCA, but it can follow bends |
+| [autoencoder](mlscratch/autoencoder.py) | A network that squeezes its input through a narrow middle layer and rebuilds it: like PCA, but it can follow bends. Trained with noise, it learns to clean its input |
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
@@ -82,6 +82,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/loaded_die](projects/loaded_die.py) | Which rolls came from a loaded die? A hidden Markov model gets 82.3 % right, and 81.8 % after learning the dice from rolls alone, where calling every six loaded gets 72.7 % |
 | [projects/film_ratings](projects/film_ratings.py) | Recommend made-up films from a table that is 64 % empty: two learned numbers per film bring the typical error down to 0.77 stars, where the mean of each film gives 1.08 |
 | [projects/digit_map](projects/digit_map.py) | 600 digits on a flat map: the nearest points name the right digit for 60.7 % with PCA, 67.5 % with LDA and 96.8 % with t-SNE, as often as with all 64 pixels |
+| [projects/clean_digits](projects/clean_digits.py) | Take noise off digits: an autoencoder cuts the error per pixel from 0.40 to 0.17, and PCA to 0.21. Yet nearest neighbours read 92.4 % of the noisy digits and only 86.4 % of the cleaned ones |
 | [projects/rare_tumours](projects/rare_tumours.py) | The same weak model, tested where malignant tumours get rarer: AUC stays at 0.81, while average precision falls from 0.67 to 0.21, and finding 80 % of the cases means that 89 % of the alarms are false |
 | [projects/honest_probabilities](projects/honest_probabilities.py) | Naive Bayes claims 99 % or more for 96 % of tumours and is wrong on 4.4 % of those; isotonic regression cuts that to 1.7 %, but learned from 71 tumours it still says 0 % and 100 %. Logistic regression was honest from the start |
 | [projects/group_shapes](projects/group_shapes.py) | Six ways to find groups on five made-up shapes: a Gaussian mixture is best on bell curves, single linkage and DBSCAN on moons and rings, and only DBSCAN never fails completely, if its distance is about right |

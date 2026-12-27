@@ -17,7 +17,6 @@ in the code and clearly labelled as made up.
 - Shapley values: share out one prediction fairly between the columns
 
 ## Projects
-- Digits with noise: an autoencoder that learns to clean them, compared with PCA
 - What does one transformer block do instead of a look-up? Test the rules it could be using, as asked in two_blocks
 - Wrong labels: train on digits where some labels are false, and see which models suffer least
 - A score too good to be true: pick columns before cross-validation, and pure noise looks predictable
