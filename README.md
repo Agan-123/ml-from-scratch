@@ -33,6 +33,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [neural_network](mlscratch/neural_network.py) | A neural network with ReLU layers, trained by backpropagation on small random batches, with early stopping, dropout and batch normalisation |
 | [convolution](mlscratch/convolution.py) | A convolution layer: small filters slide over an image and light up wherever they match. With max pooling, it makes a small convolutional network |
 | [recurrent](mlscratch/recurrent.py) | A recurrent layer: reads a sequence step by step and keeps a memory, trained by backpropagation through time, with gradient clipping |
+| [gru](mlscratch/gru.py) | A gated recurrent unit: a memory with gates that decide what to keep, so that it can learn from things that happened long ago |
 | [attention](mlscratch/attention.py) | Attention, the building block of transformers: every position learns which others to look at, with one head or several side by side |
 | [transformer](mlscratch/transformer.py) | The block that language models stack: attention, then a small network, with layer normalisation and residual connections to keep tall stacks trainable |
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
