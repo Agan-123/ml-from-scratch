@@ -40,6 +40,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [autodiff](mlscratch/autodiff.py) | A tiny automatic differentiation engine: write the loss, and it finds every gradient by walking the calculation backwards |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
 | [kernel_svm](mlscratch/kernel_svm.py) | A support vector machine whose border can bend: nearby support vectors vote through the RBF kernel |
+| [random_features](mlscratch/random_features.py) | Random Fourier features: a few hundred random waves stand in for the RBF kernel, so that a fast linear model can bend without comparing all pairs of rows |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column, or with word counts |
 | [lda](mlscratch/lda.py) | Linear discriminant analysis: classes as bell curves of one shared shape, and the directions that keep the classes furthest apart |
