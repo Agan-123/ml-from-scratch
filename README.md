@@ -61,7 +61,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
-| [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration |
+| [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration. Double Q-learning keeps two tables, so that noisy rewards do not make it too hopeful |
 | [policy_gradient](mlscratch/policy_gradient.py) | Learn behaviour directly from the rewards of whole walks, without a table of values. It can learn to flip a coin where two places look the same |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [byte_pair](mlscratch/byte_pair.py) | Cut text into pieces as language models do: join the most common neighbours again and again, so common words become one piece and unknown words can still be spelled |

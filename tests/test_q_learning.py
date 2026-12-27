@@ -53,6 +53,38 @@ def test_walks_get_better_with_practice():
     assert np.mean(totals[-200:]) > np.mean(totals[:200]) + 0.1
 
 
+def test_noisy_rewards_make_one_table_too_hopeful_but_not_two():
+    world = GridWorld(["S..",
+                       "...",
+                       "..G"], noise=1.0)
+    exact = value_iteration(world)
+    floor = [state for state, letter in enumerate(world.cells) if letter != "G"]
+    too_high = {}
+    for double in (False, True):
+        off = [(QLearner(walks=300, explore=1.0, double=double, seed=seed).fit(world).Q_ - exact)[floor].mean()
+               for seed in range(8)]
+        too_high[double] = np.mean(off)
+    assert too_high[False] > 0.2
+    assert abs(too_high[True]) < too_high[False] / 2
+
+
+def test_two_tables_also_learn_the_shortest_way():
+    world = GridWorld(["S.#G",
+                       ".T#.",
+                       "...."])
+    learner = QLearner(walks=2000, double=True).fit(world)
+    assert walk(world, learner.Q_) == "vv>>>^^"
+    assert learner.Q_[world.start].max() == pytest.approx(value_iteration(world)[world.start].max(), abs=0.02)
+
+
+def test_noise_changes_single_rewards_but_not_their_mean():
+    rng = np.random.default_rng(0)
+    world = GridWorld(["S.G"], noise=0.5)
+    rewards = [world.step(0, ACTIONS.index(">"), rng)[1] for _ in range(4000)]
+    assert np.mean(rewards) == pytest.approx(-0.04, abs=0.03)
+    assert np.std(rewards) == pytest.approx(0.5, abs=0.03)
+
+
 def test_luck_follows_the_chances_and_walls_stop_you():
     world = GridWorld(["#.#", "GS.", "###"], slip=0.4)
     rng = np.random.default_rng(0)

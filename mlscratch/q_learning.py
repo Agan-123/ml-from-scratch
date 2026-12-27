@@ -24,6 +24,21 @@ action, and otherwise the best one it knows.
 Value iteration is here to compare with. It is not learning: it is given the
 full rules of the world, with the chance of every outcome, and calculates the
 right table. Q-learning only sees what happens to it, yet gets close.
+
+If the rewards are noisy, max(Q[s']) is too hopeful. Say four actions are all
+worth 0, and the table holds 0 plus some bad or good luck for each. The largest
+of the four is then usually above 0: it is the luckiest one, not the best one.
+That hope is passed on to the states before it.
+
+Double Q-learning (double=True) keeps two tables that learn from different
+steps, picked by a coin. To update table A, A says which action looks best in
+s', and B says what that action is worth:
+
+    better guess = reward + discount * B[s', argmax(A[s'])]
+
+An action that was lucky in A was usually not lucky in B as well, so the luck
+is not counted. The guess can now be a little too low instead. And each table
+sees only half of the steps, so without noise it learns more slowly.
 """
 
 import numpy as np
@@ -42,9 +57,12 @@ class GridWorld:
     Every step also costs step_cost, so shorter ways are better. With chance
     `slip` the floor is slippery and the walker goes sideways, half of the
     time to one side and half to the other.
+
+    With `noise` above 0, luck is added to every reward: a number from a bell
+    curve with mean 0 and this spread. It changes nothing on average.
     """
 
-    def __init__(self, rows, slip=0.0, step_cost=0.04):
+    def __init__(self, rows, slip=0.0, step_cost=0.04, noise=0.0):
         self.rows = list(rows)
         if len({len(row) for row in self.rows}) != 1:
             raise ValueError("all rows must have the same length")
@@ -56,6 +74,7 @@ class GridWorld:
         self.start = text.index("S")
         self.slip = slip
         self.step_cost = step_cost
+        self.noise = noise
 
     def is_end(self, state):
         return self.cells[state] in "GT"
@@ -67,7 +86,7 @@ class GridWorld:
         return row * self.width + col if inside and self.rows[row][col] != "#" else state
 
     def outcomes(self, state, action):
-        """All that can happen: a list of (chance, next state, reward)."""
+        """All that can happen: a list of (chance, next state, mean reward)."""
         ways = [(1 - self.slip, action), (self.slip / 2, (action + 1) % 4), (self.slip / 2, (action - 1) % 4)]
         result = []
         for chance, way in ways:
@@ -84,6 +103,8 @@ class GridWorld:
             luck -= chance
             if luck < 0:
                 break
+        if self.noise:
+            reward += rng.normal(0, self.noise)
         return after, reward
 
     def draw(self, Q):
@@ -109,19 +130,24 @@ def value_iteration(world, discount=0.95, tol=1e-10):
 
 
 class QLearner:
-    def __init__(self, walks=3000, explore=0.2, discount=0.95, max_steps=200, seed=0):
+    """After fit, Q_ is the table. With double=True it is the mean of the two tables."""
+
+    def __init__(self, walks=3000, explore=0.2, discount=0.95, max_steps=200, double=False, seed=0):
         if not 0 <= explore <= 1:
             raise ValueError("explore must be between 0 and 1")
         self.walks = walks
         self.explore = explore
         self.discount = discount
         self.max_steps = max_steps
+        self.double = double
         self.seed = seed
 
     def fit(self, world):
         rng = np.random.default_rng(self.seed)
-        self.Q_ = np.zeros((len(world.cells), 4))
-        visits = np.zeros_like(self.Q_)
+        # One table, or two. Each has its own count of visits.
+        tables = np.zeros((2 if self.double else 1, len(world.cells), 4))
+        visits = np.zeros_like(tables)
+        learns = judges = 0  # which table learns, and which says what the next state is worth
         self.totals_ = []  # the summed reward of every walk
         for _ in range(self.walks):
             state, total = world.start, 0.0
@@ -129,17 +155,22 @@ class QLearner:
                 if rng.random() < self.explore:
                     action = int(rng.integers(4))
                 else:
-                    action = int(self.Q_[state].argmax())
+                    action = int(tables[:, state].sum(axis=0).argmax())
                 after, reward = world.step(state, action, rng)
+                if self.double:
+                    learns = int(rng.integers(2))
+                    judges = 1 - learns
                 # A new pair learns fast. Later the rate falls, so that lucky and
                 # unlucky steps average out instead of pulling the value around.
-                visits[state, action] += 1
-                rate = visits[state, action] ** -0.7
-                better_guess = reward + self.discount * self.Q_[after].max()
-                self.Q_[state, action] += rate * (better_guess - self.Q_[state, action])
+                visits[learns, state, action] += 1
+                rate = visits[learns, state, action] ** -0.7
+                looks_best = tables[learns, after].argmax()  # with one table, this is just the maximum
+                better_guess = reward + self.discount * tables[judges, after, looks_best]
+                tables[learns, state, action] += rate * (better_guess - tables[learns, state, action])
                 total += reward
                 state = after
                 if world.is_end(state):
                     break
             self.totals_.append(total)
+        self.Q_ = tables.mean(axis=0)
         return self
