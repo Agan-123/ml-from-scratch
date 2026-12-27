@@ -16,9 +16,9 @@ The look-up rule then says a. Another rule that is always right on repeating
 patterns, "take the letter seen longest ago", says b.
 
 The model with one block picks the look-up answer far less often than the one
-with two. But it never picks the letter seen longest ago either, so what it does
-instead remains open. It learned something that works for steady repetition,
-and nothing in its perfect score gave that away.
+with two. But it never picks the letter seen longest ago either. It learned
+something else that works for steady repetition, and nothing in its perfect
+score gave that away. The next project, one_block.py, finds out what it is.
 
 The second task does not repeat. It is a made-up phone book, where each
 sequence gives its own number (e to h) to each name (a to d):
