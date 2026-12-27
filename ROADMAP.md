@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Kernel PCA: PCA that can unroll rings and moons
 - Random Fourier features: kernel methods for data with many rows
 - Double Q-learning: why taking the best of noisy values makes you too hopeful
 - Bandits: which of several slot machines to play next, with upper confidence bounds and Thompson sampling
