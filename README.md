@@ -62,6 +62,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration |
 | [policy_gradient](mlscratch/policy_gradient.py) | Learn behaviour directly from the rewards of whole walks, without a table of values. It can learn to flip a coin where two places look the same |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
+| [byte_pair](mlscratch/byte_pair.py) | Cut text into pieces as language models do: join the most common neighbours again and again, so common words become one piece and unknown words can still be spelled |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |
 | [projects/diabetes](projects/diabetes.py) | Predict diabetes progression, then ask lasso and shuffled columns which measurements matter: both pick triglycerides and body mass index |

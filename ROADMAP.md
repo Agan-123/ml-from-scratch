@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Byte-pair encoding: how language models cut text into pieces
 - Gradient boosting for more than two classes
 - Kernel PCA: PCA that can unroll rings and moons
 - Random Fourier features: kernel methods for data with many rows
