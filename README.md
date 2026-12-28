@@ -55,6 +55,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
 | [mean_shift](mlscratch/mean_shift.py) | Every point climbs to the most crowded place near it, and points that meet at the same peak form a group |
 | [agglomerative](mlscratch/agglomerative.py) | Start with every point alone and keep joining the closest groups, with four ways to measure "closest" |
+| [spectral](mlscratch/spectral.py) | Join every point to its nearest neighbours, and cut that graph where it has the fewest lines: finds moons and rings that k-means cuts in two |
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [isolation_forest](mlscratch/isolation_forest.py) | Find odd points without labels: cut the data at random, and see which rows end up alone after only a few cuts |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
@@ -88,7 +89,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [projects/clean_digits](projects/clean_digits.py) | Take noise off digits: an autoencoder cuts the error per pixel from 0.40 to 0.17, and PCA to 0.21. Yet nearest neighbours read 92.4 % of the noisy digits and only 86.4 % of the cleaned ones |
 | [projects/rare_tumours](projects/rare_tumours.py) | The same weak model, tested where malignant tumours get rarer: AUC stays at 0.81, while average precision falls from 0.67 to 0.21, and finding 80 % of the cases means that 89 % of the alarms are false |
 | [projects/honest_probabilities](projects/honest_probabilities.py) | Naive Bayes claims 99 % or more for 96 % of tumours and is wrong on 4.4 % of those; isotonic regression cuts that to 1.7 %, but learned from 71 tumours it still says 0 % and 100 %. Logistic regression was honest from the start |
-| [projects/group_shapes](projects/group_shapes.py) | Six ways to find groups on five made-up shapes: a Gaussian mixture is best on bell curves, single linkage and DBSCAN on moons and rings, and only DBSCAN never fails completely, if its distance is about right |
+| [projects/group_shapes](projects/group_shapes.py) | Seven ways to find groups on five made-up shapes: a Gaussian mixture is best on bell curves, single linkage on moons and rings. Spectral clustering does well on four of the five, and DBSCAN is never lost, if its distance is about right |
 | [projects/network_helpers](projects/network_helpers.py) | Batch normalisation, dropout or early stopping? With two hidden layers none changes much on digits. With ten layers and a high learning rate, batch normalisation lifts 40.8 % to 93.1 % after 5 passes |
 | [projects/two_blocks](projects/two_blocks.py) | One transformer block or two? Both continue repeating patterns 100 % right, but when a pattern jumps, one block gives the look-up answer in 63 % of the cases and two in 94 %. In made-up phone books two blocks find every number, one block 88 % |
 | [projects/one_block](projects/one_block.py) | What does the single block do instead of a look-up? It measures how far back the same letter was, and takes that as the length of a round. So it fails on longer patterns: at most 4 % right with 6 letters, where two blocks get 90 % or more |

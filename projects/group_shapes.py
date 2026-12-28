@@ -1,4 +1,4 @@
-"""Six ways to find groups, on shapes that suit some of them and break others.
+"""Seven ways to find groups, on shapes that suit some of them and break others.
 
 Every method has its own idea of what a group is:
 
@@ -6,6 +6,8 @@ Every method has its own idea of what a group is:
     mixture        a bell curve, which may be stretched and tilted
     joining        points that keep getting joined to the closest group. "Ward"
                    keeps groups compact, "single" follows chains of near points
+    spectral       points with many lines between them, in a graph that joins every
+                   point to its nearest neighbours
     mean shift     the points that climb to the same crowded peak
     DBSCAN         a crowded area with emptier space around it
 
@@ -14,16 +16,28 @@ So here all of them get five kinds of made-up data, where the true groups are
 known. The score is the adjusted Rand index: 1 for the true groups, and about
 0 for groups made at random.
 
-The first four rows of the table are told the true number of groups. Mean
+The first five rows of the table are told the true number of groups. Mean
 shift and DBSCAN are not, but they need a distance instead. They get the same
 one for every kind of data. On real data nobody could tell you the best one,
-so a second table shows what other distances would have given.
+so a second table shows what other distances would have given. A third table
+does the same for the number of neighbours of spectral clustering.
 
-What came out: every method that is told the number of groups fails completely
-on at least one shape. The mixture is the best choice as long as the groups are
-bell curves, however stretched or uneven. For curved groups, follow chains:
-single linkage and DBSCAN. DBSCAN is never the best on bell curves, but the
-only one that is never lost, if its distance is about right.
+What came out:
+
+- k-means, the mixture and both ways of joining fail completely on at least one
+  shape, although they are told the number of groups.
+- The mixture is the best choice as long as the groups are bell curves, however
+  stretched or uneven.
+- For curved groups, follow chains or neighbours. Single linkage gets moons and
+  rings fully right, but one thin bridge of points is enough to join two groups,
+  so it is poor at everything else.
+- Spectral clustering is the all-rounder: 0.84 or more on four of the five shapes.
+  Only the stretched groups beat it (0.33). They lie side by side, so many
+  neighbours of a point belong to the next group.
+- It needs a sensible number of neighbours. With 3 the graph falls into pieces,
+  and with 40 the lines jump from one ring to the other: 1.00 becomes 0.00.
+- DBSCAN is never the best on bell curves, but the only one that is never lost,
+  if its distance is about right.
 
 Run from the main folder: python -m projects.group_shapes
 """
@@ -38,6 +52,7 @@ from mlscratch.kmeans import KMeans
 from mlscratch.mean_shift import MeanShift
 from mlscratch.metrics import adjusted_rand_index
 from mlscratch.preprocessing import StandardScaler
+from mlscratch.spectral import SpectralClustering
 
 POINTS = 300
 SEEDS = range(5)
@@ -64,6 +79,7 @@ METHODS = {
     "mixture": lambda X, k: GaussianMixture(k=k).fit(X).predict(X),
     "joining, ward": lambda X, k: AgglomerativeClustering(k=k, linkage="ward").fit(X).labels_,
     "joining, single": lambda X, k: AgglomerativeClustering(k=k, linkage="single").fit(X).labels_,
+    "spectral": lambda X, k: SpectralClustering(k=k, neighbours=10).fit(X).labels_,
     "mean shift": lambda X, k: MeanShift(bandwidth=0.5).fit(X).labels_,
     "DBSCAN": lambda X, k: DBSCAN(eps=0.25, min_samples=5).fit(X).labels_,
 }
@@ -78,6 +94,11 @@ def main():
         for name, make, sizes in [("mean shift", lambda size: MeanShift(bandwidth=size), (0.3, 0.5, 0.8, 1.1)),
                                   ("DBSCAN", lambda size: DBSCAN(eps=size, min_samples=5), (0.15, 0.25, 0.35, 0.5))]
         for size in sizes
+    })
+    print("\nThe same, for other numbers of neighbours:")
+    print_scores({
+        f"spectral {n}": lambda X, k, n=n: SpectralClustering(k=k, neighbours=n).fit(X).labels_
+        for n in (3, 5, 10, 20, 40)
     })
 
 
