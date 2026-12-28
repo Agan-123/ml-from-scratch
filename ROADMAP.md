@@ -8,7 +8,6 @@ in the code and clearly labelled as made up.
 ## Algorithms
 - Word vectors (skip-gram): words that appear in the same places get similar numbers
 - Variational autoencoder: an autoencoder that can make up new rows
-- Shapley values: share out one prediction fairly between the columns
 - Huber regression: a straight line that a few wild values cannot pull away
 - Poisson regression: predict counts, which are never below zero
 - Kalman filter: follow something that moves, from noisy readings
