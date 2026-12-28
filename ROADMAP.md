@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Bandits: which of several slot machines to play next, with upper confidence bounds and Thompson sampling
 - Word vectors (skip-gram): words that appear in the same places get similar numbers
 - Quantile regression: predict a range instead of one number
 - Conformal prediction: ranges that hold as often as promised, around any model
