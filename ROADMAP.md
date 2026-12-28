@@ -7,7 +7,6 @@ in the code and clearly labelled as made up.
 
 ## Algorithms
 - Word vectors (skip-gram): words that appear in the same places get similar numbers
-- Non-negative matrix factorisation: build digits from parts that can only be added
 - Independent component analysis: take apart signals that were mixed together
 - Variational autoencoder: an autoencoder that can make up new rows
 - Shapley values: share out one prediction fairly between the columns
