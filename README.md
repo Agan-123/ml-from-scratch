@@ -61,6 +61,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [kernel_pca](mlscratch/kernel_pca.py) | PCA that can follow rings and moons: a kernel stands in for columns that are never made |
 | [nmf](mlscratch/nmf.py) | Non-negative matrix factorisation: build rows from parts that can only be added, so the parts of a digit are small pieces of ink instead of patterns that cancel each other |
+| [ica](mlscratch/ica.py) | Independent component analysis: take mixed signals apart, like two voices in two recordings, by looking for directions that are least like a bell curve |
 | [autoencoder](mlscratch/autoencoder.py) | A network that squeezes its input through a narrow middle layer and rebuilds it: like PCA, but it can follow bends. Trained with noise, it learns to clean its input |
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
