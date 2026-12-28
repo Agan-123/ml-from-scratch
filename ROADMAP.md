@@ -7,7 +7,6 @@ in the code and clearly labelled as made up.
 
 ## Algorithms
 - Word vectors (skip-gram): words that appear in the same places get similar numbers
-- Quantile regression: predict a range instead of one number
 - Conformal prediction: ranges that hold as often as promised, around any model
 - Spectral clustering: find groups by cutting a graph of neighbours
 - Non-negative matrix factorisation: build digits from parts that can only be added

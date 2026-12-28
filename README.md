@@ -26,6 +26,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [ridge](mlscratch/ridge.py) | Linear regression that keeps weights small, for columns that look alike |
 | [lasso](mlscratch/lasso.py) | Linear regression that sets the weights of useless columns to exactly zero |
 | [elastic_net](mlscratch/elastic_net.py) | Ridge and lasso in one model: drops useless columns, and shares the weight between columns that look alike |
+| [quantile_regression](mlscratch/quantile_regression.py) | A line with a chosen share of the rows below it: two of them make a range, and the one in the middle, the median, is hardly moved by wild values |
 | [isotonic](mlscratch/isotonic.py) | The best fit that never goes down, which can also turn overconfident probabilities into honest ones |
 | [gaussian_process](mlscratch/gaussian_process.py) | Predict a number and say how unsure the answer is: sure near the data, and honest about knowing nothing far away. It can tune its own settings without rows kept aside |
 | [logistic_regression](mlscratch/logistic_regression.py) | Predict the probability of one of two classes |
