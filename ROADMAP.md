@@ -16,7 +16,6 @@ in the code and clearly labelled as made up.
 
 ## Projects
 - Wrong labels: train on digits where some labels are false, and see which models suffer least
-- A score too good to be true: pick columns before cross-validation, and pure noise looks predictable
 - Many rows: a kernel SVM against random Fourier features, in accuracy and in time
 - Missing values: fill the gaps with a mean, with neighbours or with a model, and see what the gaps cost
 - Old data: a model meets rows that slowly change, and must notice that it is out of date
