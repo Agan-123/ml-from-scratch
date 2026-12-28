@@ -15,7 +15,6 @@ in the code and clearly labelled as made up.
 - Contextual bandits: choose a machine when every round comes with a hint
 
 ## Projects
-- Many rows: a kernel SVM against random Fourier features, in accuracy and in time
 - Missing values: fill the gaps with a mean, with neighbours or with a model, and see what the gaps cost
 - Old data: a model meets rows that slowly change, and must notice that it is out of date
 - Three ways to say what matters: Shapley values, shuffled columns and lasso on the same data
