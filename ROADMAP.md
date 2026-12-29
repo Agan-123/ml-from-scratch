@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Contextual bandits: choose a machine when every round comes with a hint
 - Local outlier factor: a point is odd if it is lonelier than its own neighbours
 - Bayesian linear regression: many lines that fit, instead of the single best one
 - Bootstrap: how much would the answer change with other rows from the same source?

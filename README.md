@@ -75,6 +75,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration. Double Q-learning keeps two tables, so that noisy rewards do not make it too hopeful |
 | [policy_gradient](mlscratch/policy_gradient.py) | Learn behaviour directly from the rewards of whole walks, without a table of values. It can learn to flip a coin where two places look the same |
 | [bandits](mlscratch/bandits.py) | Which slot machine to play next: upper confidence bounds and Thompson sampling keep learning without wasting many plays, while exploring at a fixed rate keeps paying for it |
+| [contextual_bandits](mlscratch/contextual_bandits.py) | Which machine to play when every round comes with a hint: a ridge regression per machine gives a guess and a doubt, and the doubt says what is worth trying |
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [byte_pair](mlscratch/byte_pair.py) | Cut text into pieces as language models do: join the most common neighbours again and again, so common words become one piece and unknown words can still be spelled |
 | [word_vectors](mlscratch/word_vectors.py) | Skip-gram with negative sampling: give every word a short list of numbers by guessing its neighbours, so that words used in the same places end up close together |
