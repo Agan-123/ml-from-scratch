@@ -70,6 +70,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
+| [kalman](mlscratch/kalman.py) | Kalman filter: follow something that moves from noisy readings, by weighing where it should be by now against what the reading says. It also finds the speed, which nobody measured, and copes with missing readings |
 | [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration. Double Q-learning keeps two tables, so that noisy rewards do not make it too hopeful |
 | [policy_gradient](mlscratch/policy_gradient.py) | Learn behaviour directly from the rewards of whole walks, without a table of values. It can learn to flip a coin where two places look the same |
 | [bandits](mlscratch/bandits.py) | Which slot machine to play next: upper confidence bounds and Thompson sampling keep learning without wasting many plays, while exploring at a fixed rate keeps paying for it |

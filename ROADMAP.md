@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Kalman filter: follow something that moves, from noisy readings
 - Learning rate schedules: warm up, then slow down, and see when it helps
 - Contextual bandits: choose a machine when every round comes with a hint
 - Local outlier factor: a point is odd if it is lonelier than its own neighbours
