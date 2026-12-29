@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Word vectors (skip-gram): words that appear in the same places get similar numbers
 - Variational autoencoder: an autoencoder that can make up new rows
 - Huber regression: a straight line that a few wild values cannot pull away
 - Poisson regression: predict counts, which are never below zero
