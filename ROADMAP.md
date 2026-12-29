@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Huber regression: a straight line that a few wild values cannot pull away
 - Poisson regression: predict counts, which are never below zero
 - Kalman filter: follow something that moves, from noisy readings
 - Learning rate schedules: warm up, then slow down, and see when it helps
