@@ -64,6 +64,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [nmf](mlscratch/nmf.py) | Non-negative matrix factorisation: build rows from parts that can only be added, so the parts of a digit are small pieces of ink instead of patterns that cancel each other |
 | [ica](mlscratch/ica.py) | Independent component analysis: take mixed signals apart, like two voices in two recordings, by looking for directions that are least like a bell curve |
 | [autoencoder](mlscratch/autoencoder.py) | A network that squeezes its input through a narrow middle layer and rebuilds it: like PCA, but it can follow bends. Trained with noise, it learns to clean its input |
+| [variational_autoencoder](mlscratch/variational_autoencoder.py) | An autoencoder that can make up new rows: every row becomes a small cloud of codes instead of a point, and the clouds must together look like a bell curve, so a random code gives a sensible row |
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |

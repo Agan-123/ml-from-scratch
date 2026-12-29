@@ -56,11 +56,15 @@ class Autoencoder:
         self.noise = noise
         self.seed = seed
 
-    def _start(self, n_columns, rng):
+    def _shapes(self, n_columns):
+        """The number of inputs and outputs of every layer."""
         sizes = (n_columns, *self.hidden, self.code, *self.hidden[::-1], n_columns)
+        return list(zip(sizes[:-1], sizes[1:]))
+
+    def _start(self, n_columns, rng):
         self._middle = len(self.hidden) + 1  # the number of layers in the encoder
         self.params_ = []
-        for layer, (a, b) in enumerate(zip(sizes[:-1], sizes[1:])):
+        for layer, (a, b) in enumerate(self._shapes(n_columns)):
             # ReLU throws half of the signal away, so its layers start twice as strong.
             strength = 2 if self._bends(layer) else 1
             self.params_ += [rng.normal(0, np.sqrt(strength / a), (a, b)), np.zeros(b)]
@@ -82,14 +86,20 @@ class Autoencoder:
         steps = self._run(X, 0, 2 * self._middle)
         difference = steps[-1] - (steps[0] if target is None else target)
         grads = [None] * len(self.params_)
-        error = 2 * difference / difference.size
-        for layer in reversed(range(2 * self._middle)):
+        self._back(steps, 2 * difference / difference.size, 0, grads)
+        return float(np.mean(difference**2)), grads
+
+    def _back(self, steps, error, first, grads):
+        """Backpropagation through the layers that _run went through, from layer `first` on.
+        Fills in their gradients, and returns the error for the input."""
+        for i in reversed(range(len(steps) - 1)):
+            layer = first + i
             if self._bends(layer):
-                error = error * (steps[layer + 1] > 0)
-            grads[2 * layer] = steps[layer].T @ error
+                error = error * (steps[i + 1] > 0)
+            grads[2 * layer] = steps[i].T @ error
             grads[2 * layer + 1] = error.sum(axis=0)
             error = error @ self.params_[2 * layer].T
-        return float(np.mean(difference**2)), grads
+        return error
 
     def fit(self, X):
         X = np.asarray(X, dtype=float)
