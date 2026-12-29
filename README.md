@@ -41,6 +41,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [attention](mlscratch/attention.py) | Attention, the building block of transformers: every position learns which others to look at, with one head or several side by side |
 | [transformer](mlscratch/transformer.py) | The block that language models stack: attention, then a small network, with layer normalisation and residual connections to keep tall stacks trainable |
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
+| [schedules](mlscratch/schedules.py) | Learning rate schedules: large steps at first and small ones at the end, so that training settles instead of jumping around, with an optional warm-up. The neural network can use them |
 | [autodiff](mlscratch/autodiff.py) | A tiny automatic differentiation engine: write the loss, and it finds every gradient by walking the calculation backwards |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
 | [kernel_svm](mlscratch/kernel_svm.py) | A support vector machine whose border can bend: nearby support vectors vote through the RBF kernel |

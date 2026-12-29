@@ -57,6 +57,7 @@ put back.
 import numpy as np
 
 from mlscratch.optimisers import make_optimiser
+from mlscratch.schedules import make_schedule
 from mlscratch.softmax_regression import softmax
 
 
@@ -68,10 +69,13 @@ class MLPClassifier:
     validation_fraction above 0 turns on early stopping with that share of rows.
     dropout is the share of hidden units switched off at each training step.
     batch_norm=True normalises the input of every ReLU over each batch.
+    schedule is "constant", "steps", "linear" or "cosine", and warm_up the share of the
+    training in which the learning rate grows to its full size; see schedules.py.
     """
 
     def __init__(self, hidden=(32,), learning_rate=0.1, epochs=100, batch_size=32, l2=0.0, dropout=0.0,
-                 optimiser="sgd", validation_fraction=0.0, patience=10, seed=0, batch_norm=False):
+                 optimiser="sgd", validation_fraction=0.0, patience=10, seed=0, batch_norm=False,
+                 schedule="constant", warm_up=0.0):
         self.hidden = tuple(hidden)
         self.learning_rate = learning_rate
         self.epochs = epochs
@@ -87,6 +91,8 @@ class MLPClassifier:
         self.validation_fraction = validation_fraction
         self.patience = patience
         self.seed = seed
+        self.schedule = schedule
+        self.warm_up = warm_up
 
     def _start(self, n_in, n_out, rng):
         """He initialisation: random weights with spread sqrt(2 / inputs).
@@ -185,13 +191,18 @@ class MLPClassifier:
             X, onehot = X[rows], onehot[rows]
         self._start(X.shape[1], len(self.classes_), rng)
         optimiser = make_optimiser(self.optimiser, self.learning_rate)
-        self.losses_, self.val_losses_ = [], []
+        total_steps = self.epochs * len(self._batches(np.arange(len(X))))
+        factor = make_schedule(self.schedule, total_steps, self.warm_up)
+        step = 0
+        self.losses_,self.val_losses_ = [], []
         best, waited = np.inf, 0
         for epoch in range(self.epochs):
             order = rng.permutation(len(X))
             for batch in self._batches(order):
                 _, grads = self.loss_and_gradients(X[batch], onehot[batch], rng)
+                optimiser.learning_rate = self.learning_rate * factor(step)
                 optimiser.step(self.params_, grads)
+                step += 1
             self.losses_.append(self.loss_and_gradients(X, onehot)[0])
             if self.validation_fraction > 0:
                 self.val_losses_.append(self.loss_and_gradients(X_val, onehot_val)[0])
