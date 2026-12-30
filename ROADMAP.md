@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Particle filter: follow something that moves when the rules are not straight lines
 - Stacking: a model that learns which of the other models to trust
 - Beam search: write the most likely sequence without trying them all
 - Survival curves (Kaplan-Meier): how long things last, when some have not ended yet
