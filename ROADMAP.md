@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Stacking: a model that learns which of the other models to trust
 - Beam search: write the most likely sequence without trying them all
 - Survival curves (Kaplan-Meier): how long things last, when some have not ended yet
 - Metropolis sampling: draw from a belief when you can only compare two places
@@ -20,4 +19,7 @@ in the code and clearly labelled as made up.
 - Three ways to say what matters: Shapley values, shuffled columns and lasso on the same data
 - New digits: let the variational autoencoder draw some, and ask a classifier if it can read them
 - Lost in a tunnel: a Kalman filter on a made-up drive with no readings for a while
+- City and village: which ways to find odd points cope with crowded and empty areas together?
+- Better together: does stacking beat its best member, or only add work?
+- When do customers leave: survival curves for made-up subscriptions, and what early leavers hide
 - Honest ranges: conformal prediction on the diabetes data, checked for small and large values apart

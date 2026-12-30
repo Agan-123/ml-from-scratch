@@ -56,6 +56,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [random_forest](mlscratch/random_forest.py) | Let many trees, each a little different, vote |
 | [gradient_boosting](mlscratch/gradient_boosting.py) | Add small trees one at a time, each one fitting the errors left so far. To classify, the trees add up to log odds for two classes, or to one score per class for more |
 | [adaboost](mlscratch/adaboost.py) | Combine many one-question trees, each one trained to fix the rows the ones before got wrong |
+| [stacking](mlscratch/stacking.py) | A model that learns how much to trust each of the other models. Every answer it learns from comes from a model that has not seen the row, so learning by heart earns no trust |
 | [shapley](mlscratch/shapley.py) | Shapley values: share out one prediction of any model fairly between the columns, by making them known one at a time in every order |
 | [kmeans](mlscratch/kmeans.py) | Find groups in data without labels |
 | [dbscan](mlscratch/dbscan.py) | Find groups of any shape as crowded areas, and mark lonely points as noise |
