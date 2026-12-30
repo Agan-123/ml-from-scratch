@@ -30,6 +30,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [quantile_regression](mlscratch/quantile_regression.py) | A line with a chosen share of the rows below it: two of them make a range, and the one in the middle, the median, is hardly moved by wild values |
 | [huber](mlscratch/huber.py) | A straight line that a few wild values cannot pull away: small errors count as squares, large ones only by their size, and it works out by itself what is large |
 | [poisson_regression](mlscratch/poisson_regression.py) | Predict counts, which are never below zero: every weight multiplies the count instead of adding to it, and Newton's method finds the weights in a few steps |
+| [survival](mlscratch/survival.py) | How long things last, when some have not ended yet: the Kaplan-Meier curve uses "longer than a year" for exactly what it says, and the log-rank test asks if two groups really differ |
 | [bootstrap](mlscratch/bootstrap.py) | How much would the answer change with other rows? Draw new versions of the data from the rows you have, and work the answer out again each time: it gives a range for a mean, a median or a slope without any formula |
 | [conformal](mlscratch/conformal.py) | Put a range around any model that holds the truth as often as promised, 9 times in 10 for example, even if the model is bad: then the range just gets wide |
 | [isotonic](mlscratch/isotonic.py) | The best fit that never goes down, which can also turn overconfident probabilities into honest ones |

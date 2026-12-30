@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Survival curves (Kaplan-Meier): how long things last, when some have not ended yet
 - Metropolis sampling: draw from a belief when you can only compare two places
 - Simulated annealing: a search that sometimes walks uphill, to get out of a small valley
 - Cox regression: which columns make things last longer, when some have not ended yet
