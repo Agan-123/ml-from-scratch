@@ -62,6 +62,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [spectral](mlscratch/spectral.py) | Join every point to its nearest neighbours, and cut that graph where it has the fewest lines: finds moons and rings that k-means cuts in two |
 | [gaussian_mixture](mlscratch/gaussian_mixture.py) | Soft clustering: every group is a bell curve with its own shape, fitted by expectation maximisation |
 | [isolation_forest](mlscratch/isolation_forest.py) | Find odd points without labels: cut the data at random, and see which rows end up alone after only a few cuts |
+| [local_outlier_factor](mlscratch/local_outlier_factor.py) | Find odd points by comparing each one only with its own neighbours, so that a lonely point next to a tight crowd is noticed, even if other areas are emptier still |
 | [pca](mlscratch/pca.py) | Compress columns while keeping most of the detail |
 | [kernel_pca](mlscratch/kernel_pca.py) | PCA that can follow rings and moons: a kernel stands in for columns that are never made |
 | [nmf](mlscratch/nmf.py) | Non-negative matrix factorisation: build rows from parts that can only be added, so the parts of a digit are small pieces of ink instead of patterns that cancel each other |
