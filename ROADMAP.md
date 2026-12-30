@@ -19,4 +19,3 @@ in the code and clearly labelled as made up.
 - City and village: which ways to find odd points cope with crowded and empty areas together?
 - Better together: does stacking beat its best member, or only add work?
 - When do customers leave: survival curves for made-up subscriptions, and what early leavers hide
-- Honest ranges: conformal prediction on the diabetes data, checked for small and large values apart
