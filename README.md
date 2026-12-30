@@ -26,6 +26,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [ridge](mlscratch/ridge.py) | Linear regression that keeps weights small, for columns that look alike |
 | [lasso](mlscratch/lasso.py) | Linear regression that sets the weights of useless columns to exactly zero |
 | [elastic_net](mlscratch/elastic_net.py) | Ridge and lasso in one model: drops useless columns, and shares the weight between columns that look alike |
+| [bayesian_regression](mlscratch/bayesian_regression.py) | Keep all lines that fit instead of the single best one: the mean of them is ridge regression, and their spread says how unsure a prediction is. It finds its own settings without rows kept aside |
 | [quantile_regression](mlscratch/quantile_regression.py) | A line with a chosen share of the rows below it: two of them make a range, and the one in the middle, the median, is hardly moved by wild values |
 | [huber](mlscratch/huber.py) | A straight line that a few wild values cannot pull away: small errors count as squares, large ones only by their size, and it works out by itself what is large |
 | [poisson_regression](mlscratch/poisson_regression.py) | Predict counts, which are never below zero: every weight multiplies the count instead of adding to it, and Newton's method finds the weights in a few steps |

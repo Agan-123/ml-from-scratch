@@ -6,12 +6,17 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Bayesian linear regression: many lines that fit, instead of the single best one
 - Bootstrap: how much would the answer change with other rows from the same source?
 - Particle filter: follow something that moves when the rules are not straight lines
 - Stacking: a model that learns which of the other models to trust
 - Beam search: write the most likely sequence without trying them all
 - Survival curves (Kaplan-Meier): how long things last, when some have not ended yet
+- Metropolis sampling: draw from a belief when you can only compare two places
+- Simulated annealing: a search that sometimes walks uphill, to get out of a small valley
+- Cox regression: which columns make things last longer, when some have not ended yet
+- K-d tree: find the nearest neighbours without measuring all distances
+- Dynamic time warping: compare two curves when one of them is slower
+- PageRank: a page matters if pages that matter point to it
 
 ## Projects
 - Three ways to say what matters: Shapley values, shuffled columns and lasso on the same data
