@@ -16,7 +16,6 @@ in the code and clearly labelled as made up.
 ## Projects
 - Three ways to say what matters: Shapley values, shuffled columns and lasso on the same data
 - New digits: let the variational autoencoder draw some, and ask a classifier if it can read them
-- Lost in a tunnel: a Kalman filter on a made-up drive with no readings for a while
 - City and village: which ways to find odd points cope with crowded and empty areas together?
 - Better together: does stacking beat its best member, or only add work?
 - When do customers leave: survival curves for made-up subscriptions, and what early leavers hide
