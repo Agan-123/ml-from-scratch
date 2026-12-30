@@ -75,6 +75,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
+| [beam_search](mlscratch/beam_search.py) | Find a likely sequence, such as a sentence, by keeping the best few beginnings alive at every step: always taking the most likely next piece can walk into a trap |
 | [kalman](mlscratch/kalman.py) | Kalman filter: follow something that moves from noisy readings, by weighing where it should be by now against what the reading says. It also finds the speed, which nobody measured, and copes with missing readings |
 | [particle_filter](mlscratch/particle_filter.py) | Follow something that moves with a crowd of guesses: good guesses are copied and bad ones disappear. The rules can be any code, and the belief can be in two places at once, which a Kalman filter cannot do |
 | [q_learning](mlscratch/q_learning.py) | Learn to cross a small grid world from rewards alone, checked against the exact answer from value iteration. Double Q-learning keeps two tables, so that noisy rewards do not make it too hopeful |
