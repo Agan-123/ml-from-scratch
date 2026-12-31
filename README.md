@@ -79,6 +79,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [variational_autoencoder](mlscratch/variational_autoencoder.py) | An autoencoder that can make up new rows: every row becomes a small cloud of codes instead of a point, and the clouds must together look like a bell curve, so a random code gives a sensible row |
 | [tsne](mlscratch/tsne.py) | Draw data with many columns as a flat map: neighbours pull on each other, and all other points push |
 | [matrix_factorisation](mlscratch/matrix_factorisation.py) | Fill the gaps in a table of ratings by learning a few numbers for every person and every thing |
+| [pagerank](mlscratch/pagerank.py) | Which pages matter? Those that a reader who clicks at random visits most. One link from a page that matters can count more than several from pages that nobody visits |
 | [hidden_markov](mlscratch/hidden_markov.py) | Hidden Markov model: find the most likely hidden story behind a sequence with the Viterbi algorithm, and learn the model from sequences alone |
 | [time_warping](mlscratch/time_warping.py) | Dynamic time warping: compare two curves when one of them is slower, by letting points wait for their partners. A window limits how far time may stretch |
 | [beam_search](mlscratch/beam_search.py) | Find a likely sequence, such as a sentence, by keeping the best few beginnings alive at every step: always taking the most likely next piece can walk into a trap |
