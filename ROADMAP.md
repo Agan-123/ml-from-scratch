@@ -6,12 +6,12 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Metropolis sampling: draw from a belief when you can only compare two places
 - Simulated annealing: a search that sometimes walks uphill, to get out of a small valley
 - Cox regression: which columns make things last longer, when some have not ended yet
 - K-d tree: find the nearest neighbours without measuring all distances
 - Dynamic time warping: compare two curves when one of them is slower
 - PageRank: a page matters if pages that matter point to it
+- Bradley-Terry: who is the strongest, if not everybody has played against everybody?
 
 ## Projects
 - Three ways to say what matters: Shapley values, shuffled columns and lasso on the same data
