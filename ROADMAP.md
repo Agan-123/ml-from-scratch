@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Gibbs sampling for topics: what is a pile of texts about, if nobody has sorted them?
 - Monte Carlo tree search: find a good move by playing many random games to the end
 - Learning to rank: put things in order from pairs such as "this one before that one", with columns
 - Evolution strategies: send out a crowd of guesses, and move towards the good ones
@@ -17,3 +16,4 @@ in the code and clearly labelled as made up.
 - Slow and fast: does time warping name made-up gestures better than comparing point by point?
 - Fair table: made-up leagues where some only play weak teams, by number of wins against Bradley-Terry
 - Early or false alarm: CUSUM on the mistakes of a model at work, and what each limit costs
+- What are they about: topics in made-up notes, and what happens with too few or too many

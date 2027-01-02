@@ -96,6 +96,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [text](mlscratch/text.py) | Turn text into word counts (a bag of words), and weigh rare words more with TF-IDF |
 | [byte_pair](mlscratch/byte_pair.py) | Cut text into pieces as language models do: join the most common neighbours again and again, so common words become one piece and unknown words can still be spelled |
 | [word_vectors](mlscratch/word_vectors.py) | Skip-gram with negative sampling: give every word a short list of numbers by guessing its neighbours, so that words used in the same places end up close together |
+| [topics](mlscratch/topics.py) | A topic model with Gibbs sampling: every single word gets a random topic at first, and words from the same texts pull each other into the same one, until it is clear what the texts are about |
 | [projects/digits](projects/digits.py) | Read handwritten digits: 10 numbers per digit work almost as well as all 64 pixels |
 | [projects/tumours](projects/tumours.py) | Compare four models at spotting malignant tumours, and trade false alarms for fewer misses |
 | [projects/diabetes](projects/diabetes.py) | Predict diabetes progression, then ask lasso and shuffled columns which measurements matter: both pick triglycerides and body mass index |
