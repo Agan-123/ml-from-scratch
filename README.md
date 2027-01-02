@@ -47,6 +47,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [transformer](mlscratch/transformer.py) | The block that language models stack: attention, then a small network, with layer normalisation and residual connections to keep tall stacks trainable |
 | [optimisers](mlscratch/optimisers.py) | Momentum, RMSProp and Adam: faster ways downhill than plain gradient descent |
 | [schedules](mlscratch/schedules.py) | Learning rate schedules: large steps at first and small ones at the end, so that training settles instead of jumping around, with an optional warm-up. The neural network can use them |
+| [nelder_mead](mlscratch/nelder_mead.py) | Walk downhill without slopes: a triangle flips over its worst corner, stretches on long slopes and shrinks at the bottom. For a cost that you can only measure |
 | [simulated_annealing](mlscratch/simulated_annealing.py) | A search for problems without slopes, such as the shortest round trip: it takes some steps that make things worse, many at first and fewer later, and so gets out of small valleys |
 | [autodiff](mlscratch/autodiff.py) | A tiny automatic differentiation engine: write the loss, and it finds every gradient by walking the calculation backwards |
 | [svm](mlscratch/svm.py) | Separate two classes with the line that leaves the widest margin |
