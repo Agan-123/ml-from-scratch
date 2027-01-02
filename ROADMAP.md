@@ -10,9 +10,9 @@ in the code and clearly labelled as made up.
 - Evolution strategies: send out a crowd of guesses, and move towards the good ones
 - Hopfield network: a memory that repairs damaged patterns
 - Dyna-Q: learn a model of the world, and practise in it between real steps
+- Label spreading: name a few rows, and let neighbours pass the names on
 
 ## Projects
-- Round trip: nearest town first, only downhill, or simulated annealing, on made-up towns
 - Slow and fast: does time warping name made-up gestures better than comparing point by point?
 - Fair table: made-up leagues where some only play weak teams, by number of wins against Bradley-Terry
 - Early or false alarm: CUSUM on the mistakes of a model at work, and what each limit costs
