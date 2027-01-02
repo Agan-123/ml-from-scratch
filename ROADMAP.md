@@ -6,7 +6,6 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Change detection (CUSUM): add up small surprises, and notice early that something is different
 - Locality-sensitive hashing: put similar rows in the same drawer, for data with many columns
 - Gibbs sampling for topics: what is a pile of texts about, if nobody has sorted them?
 - Monte Carlo tree search: find a good move by playing many random games to the end
@@ -17,3 +16,4 @@ in the code and clearly labelled as made up.
 - Round trip: nearest town first, only downhill, or simulated annealing, on made-up towns
 - Slow and fast: does time warping name made-up gestures better than comparing point by point?
 - Fair table: made-up leagues where some only play weak teams, by number of wins against Bradley-Terry
+- Early or false alarm: CUSUM on the mistakes of a model at work, and what each limit costs
