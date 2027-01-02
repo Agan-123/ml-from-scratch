@@ -6,11 +6,11 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Locality-sensitive hashing: put similar rows in the same drawer, for data with many columns
 - Gibbs sampling for topics: what is a pile of texts about, if nobody has sorted them?
 - Monte Carlo tree search: find a good move by playing many random games to the end
 - Learning to rank: put things in order from pairs such as "this one before that one", with columns
 - Evolution strategies: send out a crowd of guesses, and move towards the good ones
+- Hopfield network: a memory that repairs damaged patterns
 
 ## Projects
 - Round trip: nearest town first, only downhill, or simulated annealing, on made-up towns

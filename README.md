@@ -55,6 +55,7 @@ What comes next is in [ROADMAP.md](ROADMAP.md).
 | [random_features](mlscratch/random_features.py) | Random Fourier features: a few hundred random waves stand in for the RBF kernel, so that a fast linear model can bend without comparing all pairs of rows |
 | [knn](mlscratch/knn.py) | Let the most similar examples vote |
 | [kd_tree](mlscratch/kd_tree.py) | Find the exact nearest neighbours without measuring all distances, by leaving out whole areas that are too far away. It saves nearly all the work with 2 columns, and hardly any with 30 |
+| [hashing](mlscratch/hashing.py) | Locality-sensitive hashing: random planes put similar rows in the same drawer, so that only a few rows must be measured, even with many columns. It misses some neighbours, and does not say so |
 | [naive_bayes](mlscratch/naive_bayes.py) | Classify with a bell curve per class and column, or with word counts |
 | [lda](mlscratch/lda.py) | Linear discriminant analysis: classes as bell curves of one shared shape, and the directions that keep the classes furthest apart |
 | [decision_tree](mlscratch/decision_tree.py) | Classify by asking a chain of yes/no questions |
