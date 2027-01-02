@@ -11,10 +11,11 @@ in the code and clearly labelled as made up.
 - Hopfield network: a memory that repairs damaged patterns
 - Dyna-Q: learn a model of the world, and practise in it between real steps
 - Label spreading: name a few rows, and let neighbours pass the names on
+- Partial pooling: small groups borrow strength from the others
 
 ## Projects
-- Slow and fast: does time warping name made-up gestures better than comparing point by point?
 - Fair table: made-up leagues where some only play weak teams, by number of wins against Bradley-Terry
 - Early or false alarm: CUSUM on the mistakes of a model at work, and what each limit costs
 - What are they about: topics in made-up notes, and what happens with too few or too many
 - The trap: how many rounds does tree search need to see one single strong answer?
+- A small student: does a small network learn digits better from a large one than from the labels?
