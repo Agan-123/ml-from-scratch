@@ -6,10 +6,10 @@ scikit-learn's built-in datasets, its make_* generators, or small data made up
 in the code and clearly labelled as made up.
 
 ## Algorithms
-- Monte Carlo tree search: find a good move by playing many random games to the end
 - Learning to rank: put things in order from pairs such as "this one before that one", with columns
 - Evolution strategies: send out a crowd of guesses, and move towards the good ones
 - Hopfield network: a memory that repairs damaged patterns
+- Dyna-Q: learn a model of the world, and practise in it between real steps
 
 ## Projects
 - Round trip: nearest town first, only downhill, or simulated annealing, on made-up towns
@@ -17,3 +17,4 @@ in the code and clearly labelled as made up.
 - Fair table: made-up leagues where some only play weak teams, by number of wins against Bradley-Terry
 - Early or false alarm: CUSUM on the mistakes of a model at work, and what each limit costs
 - What are they about: topics in made-up notes, and what happens with too few or too many
+- The trap: how many rounds does tree search need to see one single strong answer?
