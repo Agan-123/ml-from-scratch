@@ -14,6 +14,5 @@ in the code and clearly labelled as made up.
 - Monte Carlo tree search: find a good move by playing many random games to the end
 
 ## Projects
-- When do customers leave: survival curves for made-up subscriptions, and what early leavers hide
 - Round trip: nearest town first, only downhill, or simulated annealing, on made-up towns
 - Slow and fast: does time warping name made-up gestures better than comparing point by point?
